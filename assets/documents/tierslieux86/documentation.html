@@ -1,0 +1,5327 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TiersLieux86 – Documentation du projet E6</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.65; }
+    body { max-width: 56rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; overflow-wrap: anywhere; }
+    h1, h2, h3, h4, h5, h6 { line-height: 1.3; }
+    h2, h3 { margin-top: 2rem; }
+    img { max-width: 100%; height: auto; }
+    pre, table { overflow-x: auto; }
+    pre { padding: 1rem; border-inline-start: .2rem solid #9272bc; }
+    pre, th { background: rgba(130, 120, 150, .13); }
+    table { display: block; border-collapse: collapse; }
+    th, td { padding: .45rem .7rem; border: 1px solid rgba(128, 128, 128, .5); text-align: left; }
+    hr { margin-block: 2rem; border: none; border-top: 1px solid #8886; }
+  </style>
+</head>
+<body>
+  <main>
+<h1>TiersLieux86 – Documentation technique du projet E6</h1>
+<p><a href="https://gitlab.com/bts-sio-option-sisr/TiersLieux86-Infrastructure">Dépôt du projet sur GitLab</a></p>
+<h2>Sommaire</h2>
+<ul>
+<li><strong>Atelier 1 – Infrastructure de Chasseneuil</strong>
+<ul>
+<li><a href="#atelier-1-mission-1">Mission 1 – Inventaire et maquette réseau</a></li>
+<li><a href="#atelier-1-mission-2">Mission 2 – Infrastructure Hyper-V et services Windows</a></li>
+</ul>
+</li>
+<li><strong>Atelier 2 – Accueil de ValorElec</strong>
+<ul>
+<li><a href="#atelier-2-mission-1">Mission 1 – Intégration de ValorElec au domaine</a></li>
+<li><a href="#atelier-2-mission-2">Mission 2 – Serveur de fichiers iSCSI et étude DFS</a></li>
+<li><a href="#atelier-2-mission-3">Mission 3 – Sécurisation des partages</a></li>
+<li><a href="#atelier-2-mission-4">Mission 4 – Stratégies de groupe</a></li>
+</ul>
+</li>
+</ul>
+<h2>Atelier 1 – Infrastructure de Chasseneuil</h2>
+<p><a id="atelier-1-mission-1"></a></p>
+<h3>Mission 1 – Inventaire et maquette réseau</h3>
+<h4>1. Présentation du site TiersLieux86 — Chasseneuil</h4>
+<h5>1.1 Contexte</h5>
+<p>TiersLieux86 met à disposition des entreprises adhérentes et des particuliers des espaces de travail ainsi que des services informatiques mutualisés.</p>
+<p>Le site de Chasseneuil est composé de deux bâtiments, A et B, comprenant chacun un rez-de-chaussée et deux étages.</p>
+<p>Les étages accueillent les bureaux des entreprises adhérentes. Le rez-de-chaussée regroupe les salles de réunion, les espaces informatiques, les bureaux administratifs et la reprographie.</p>
+<h5>1.2 Infrastructure informatique</h5>
+<p>Le site dispose d'une infrastructure réseau qui relie les équipements des deux bâtiments et fournit des services aux utilisateurs.</p>
+<p>Elle comprend :</p>
+<ul>
+<li>Des commutateurs et des équipements de routage.</li>
+<li>Des liaisons fibre optique entre les baies de brassage.</li>
+<li>Des bornes Wi-Fi.</li>
+<li>Des serveurs internes et des services accessibles depuis l'extérieur.</li>
+<li>Un accès Internet mutualisé.</li>
+</ul>
+<p>Les équipements réseau centraux et l'armoire des serveurs sont situés au rez-de-chaussée du bâtiment B.</p>
+<h5>1.3 Organisation des réseaux</h5>
+<p>L'infrastructure distingue plusieurs réseaux :</p>
+<ul>
+<li>LAN Bureaux : postes de l'administration et adhérents individuels.</li>
+<li>LAN Serveurs : serveurs internes.</li>
+<li>DMZ : services accessibles depuis l'extérieur.</li>
+<li>Réseaux dédiés aux entreprises adhérentes.</li>
+<li>Réseaux dédiés aux événements et réunions.</li>
+</ul>
+<p>Cette organisation répond aux besoins de connexion et d'accès aux services de chaque utilisateur.</p>
+<hr />
+<h4>2. Présentation du projet</h4>
+<h5>2.1 Contexte</h5>
+<p>Ce document présente l'atelier 1 – mission 1 du projet TiersLieux86. L'ensemble de la documentation technique ainsi que le suivi du projet sont réalisés sur GitLab et accessibles publiquement à l'adresse suivante : <a href="https://gitlab.com/bts-sio-option-sisr/TiersLieux86-Infrastructure">Consulter le dépôt GitLab - TiersLieux86-Infrastructure</a></p>
+<h5>2.2 Objectifs de la documentation</h5>
+<p>Cette documentation doit permettre :</p>
+<ul>
+<li>De comprendre l'organisation du projet.</li>
+<li>D'identifier les éléments nécessaires à la réalisation.</li>
+<li>De présenter l'architecture technique retenue.</li>
+<li>De décrire les procédures de configuration.</li>
+<li>De conserver les résultats des tests.</li>
+</ul>
+<hr />
+<h4>3. Plateforme de gestion et organisation du travail</h4>
+<p>Les captures suivantes présentent le dépôt GitLab et le tableau de suivi des tâches.</p>
+<p><em>Figure 1 — Présentation du dépôt GitLab.</em></p>
+<p><a href="https://gitlab.com/bts-sio-option-sisr/TiersLieux86-Infrastructure">Présentation du dépôt GitLab</a></p>
+<p><em>Figure 2 — Suivi des tickets GitLab.</em></p>
+<p><img src="images/suivi-gitlab.png" alt="Organisation des tickets" /></p>
+<hr />
+<h4>4. Inventaire de l'infrastructure</h4>
+<h5>4.1 Objectif</h5>
+<p>L'inventaire identifie les équipements, les ressources et les logiciels nécessaires à la réalisation technique de l'atelier.</p>
+<p>L'inventaire est également disponible dans le dépôt GitLab :</p>
+<p><a href="https://gitlab.com/bts-sio-option-sisr/TiersLieux86-Infrastructure/-/blob/main/documentation/02-inventaire-materiel.md">Consulter l'inventaire matériel</a></p>
+<h5>4.2 Inventaire matériel</h5>
+<p>L'inventaire recense les équipements informatiques et réseau présents dans les deux bâtiments.</p>
+<p>Il est organisé par bâtiment, étage et espace.</p>
+<h6>4.2.1 Bâtiment A</h6>
+<h6>Étages de bureaux</h6>
+<table>
+<thead>
+<tr>
+<th>Emplacement</th>
+<th>Équipements et connectique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1er étage</td>
+<td>Bureaux équipés de 2 prises RJ45 par bureau</td>
+</tr>
+<tr>
+<td>1er étage — Baie de brassage</td>
+<td>1 commutateur 24 ports RJ45 + 2 ports combo RJ45/SFP</td>
+</tr>
+<tr>
+<td>2e étage</td>
+<td>Bureaux équipés de 2 prises RJ45 par bureau</td>
+</tr>
+<tr>
+<td>2e étage — Baie de brassage</td>
+<td>1 commutateur 24 ports RJ45 + 2 ports combo RJ45/SFP</td>
+</tr>
+</tbody>
+</table>
+<h6>Infrastructure réseau</h6>
+<p>Chaque baie secondaire du bâtiment A regroupe 22 prises Ethernet :</p>
+<ul>
+<li>20 prises pour les bureaux ;</li>
+<li>1 prise pour la borne Wi-Fi ;</li>
+<li>1 prise pour la salle de réunion.</li>
+</ul>
+<p>Les baies secondaires sont reliées par fibre optique à la baie principale située au rez-de-chaussée du bâtiment B.</p>
+<h6>4.2.2 Bâtiment B</h6>
+<h6>Étages de bureaux</h6>
+<table>
+<thead>
+<tr>
+<th>Emplacement</th>
+<th>Équipements et connectique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1er étage</td>
+<td>Bureaux équipés de 3 prises RJ45 par bureau</td>
+</tr>
+<tr>
+<td>1er étage — Baie de brassage</td>
+<td>2 commutateurs empilés</td>
+</tr>
+<tr>
+<td>2e étage</td>
+<td>Bureaux équipés de 3 prises RJ45 par bureau</td>
+</tr>
+</tbody>
+</table>
+<h6>Infrastructure réseau des étages</h6>
+<p>La baie de brassage située au 1er étage regroupe 64 prises Ethernet, soit 32 prises par étage :</p>
+<ul>
+<li>30 prises pour les bureaux ;</li>
+<li>1 prise pour la salle de réunion ;</li>
+<li>1 prise pour la borne Wi-Fi.</li>
+</ul>
+<p>Cette baie est reliée par fibre optique à la baie principale située au rez-de-chaussée.</p>
+<h6>4.2.3 Rez-de-chaussée — Espaces mutualisés</h6>
+<h6>Bâtiment A</h6>
+<table>
+<thead>
+<tr>
+<th>Espace</th>
+<th>Équipements et connectique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Salle de formation multimédia</td>
+<td>19 PC, 1 imprimante, 1 borne Wi-Fi, 23 prises RJ45</td>
+</tr>
+<tr>
+<td>Salle de réunion A</td>
+<td>1 prise RJ45, vidéoprojecteur</td>
+</tr>
+<tr>
+<td>Administration</td>
+<td>12 prises RJ45 pour 4 bureaux</td>
+</tr>
+<tr>
+<td>Reprographie</td>
+<td>4 prises RJ45</td>
+</tr>
+<tr>
+<td>Bureaux TiersLieux86</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h6>Bâtiment B</h6>
+<table>
+<thead>
+<tr>
+<th>Espace</th>
+<th>Équipements et connectique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Salle informatique libre-service</td>
+<td>24 PC, 1 imprimante, 1 borne Wi-Fi</td>
+</tr>
+<tr>
+<td>Salle de convivialité</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Salle de réunion B</td>
+<td>1 prise RJ45, vidéoprojecteur, 1 borne Wi-Fi</td>
+</tr>
+<tr>
+<td>Local technique</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h5>4.3 Inventaire logiciel</h5>
+<p><strong>État : À compléter.</strong></p>
+<p>L'outil Cisco Packet Tracer est prévu pour la réalisation de la topologie réseau.</p>
+<hr />
+<h4>5. Architecture réseau</h4>
+<h5>5.1 Présentation</h5>
+<p>Cette section décrit l'architecture réseau du site de Chasseneuil.<br />
+Elle présente la topologie, les équipements logiques et les connexions entre les éléments de l'infrastructure.<br />
+Dans la maquette Packet Tracer du site de Chasseneuil, le commutateur Cisco 3560 joue le rôle de cœur de réseau de niveau 3.<br />
+Il assure le routage entre les réseaux internes et relaie les requêtes DHCP vers le serveur situé dans le LAN Serveurs.<br />
+Le routeur Cisco 2911 est réservé à la liaison WAN.</p>
+<h5>5.2 Plan d'adressage IP — TiersLieux86 Chasseneuil</h5>
+<h6>5.2.1 Présentation</h6>
+<p>Le site de Chasseneuil correspond au site numéro 2 de TiersLieux86.</p>
+<h6>5.2.2 Réseaux du site</h6>
+<table>
+<thead>
+<tr>
+<th>Réseau</th>
+<th>Adresse réseau</th>
+<th>Masque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN Bureaux</td>
+<td>192.168.2.0/24</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>LAN Serveurs</td>
+<td>10.2.0.0/24</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>DMZ</td>
+<td>172.16.2.0/24</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Wifi visiteurs - VLAN 40</td>
+<td>192.168.40.0/24</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Transit coeur de reseau ↔ routeur WAN</td>
+<td>10.0.0.0/30</td>
+<td>255.255.255.252</td>
+</tr>
+</tbody>
+</table>
+<h6>Réseaux des entreprises et des réunions</h6>
+<p>Les entreprises et les réunions disposent de réseaux distincts, dont l'adressage dépend de leur numéro.</p>
+<table>
+<thead>
+<tr>
+<th>Type de réseau</th>
+<th>Convention d'adressage</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entreprise</td>
+<td>172.17.1ent.0/24</td>
+<td>Entreprise 06 : 172.17.106.0/24</td>
+</tr>
+<tr>
+<td>Réunion</td>
+<td>172.17.2reu.0/24</td>
+<td>Réunion 01 : 172.17.201.0/24</td>
+</tr>
+</tbody>
+</table>
+<p>Le masque utilisé pour ces réseaux est 255.255.255.0.</p>
+<h6>5.2.3 Adressage des serveurs</h6>
+<h6>LAN Serveurs</h6>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Adresse IP</th>
+<th>Masque</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serveur Active Directory</td>
+<td>10.2.0.1</td>
+<td>255.255.255.0</td>
+<td>AD, DNS, DHCP</td>
+</tr>
+<tr>
+<td>Serveur de gestion</td>
+<td>10.2.0.2</td>
+<td>255.255.255.0</td>
+<td>Gestion des configurations et incidents</td>
+</tr>
+<tr>
+<td>Serveur NAS</td>
+<td>10.2.0.3</td>
+<td>255.255.255.0</td>
+<td>Sauvegarde des données</td>
+</tr>
+</tbody>
+</table>
+<p>Un serveur d'impression et antivirus est également présent dans le LAN Serveurs.</p>
+<h6>DMZ</h6>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Adresse IP</th>
+<th>Masque</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS</td>
+<td>172.16.2.10</td>
+<td>255.255.255.0</td>
+<td>Résolution DNS externe</td>
+</tr>
+<tr>
+<td>Web</td>
+<td>172.16.2.11</td>
+<td>255.255.255.0</td>
+<td>Hébergement du site web</td>
+</tr>
+<tr>
+<td>Messagerie</td>
+<td>172.16.2.12</td>
+<td>255.255.255.0</td>
+<td>Service de messagerie</td>
+</tr>
+</tbody>
+</table>
+<p>Les services DNS, Web et messagerie sont hébergés sur une machine Debian située dans la DMZ.</p>
+<h6>5.2.4 Accès WAN</h6>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Adresse IP</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Routeur WAN</td>
+<td>192.36.253.20</td>
+<td>Connexion au réseau extérieur</td>
+</tr>
+</tbody>
+</table>
+<p>L'adresse WAN est définie selon la convention d'adressage du site de Chasseneuil.</p>
+<hr />
+<h5>5.3 Organisation de l'infrastructure réseau</h5>
+<h6>5.3.1 Présentation</h6>
+<p>L'infrastructure réseau du site de Chasseneuil dessert les bâtiments A et B. Elle relie les postes de travail, les équipements réseau et les serveurs aux services informatiques du site.</p>
+<p>Les équipements principaux sont regroupés dans une baie de brassage située au rez-de-chaussée du bâtiment B.</p>
+<p>Les baies secondaires sont reliées à cette baie principale par des liaisons en fibre optique.</p>
+<h6>5.3.2 Organisation des équipements réseau</h6>
+<p><strong>Bâtiment A</strong></p>
+<p>Les étages de bureaux disposent chacun d'une baie secondaire équipée d'un commutateur de 26 ports (24 ports RJ45 et 2 ports combo RJ45/SFP).</p>
+<p>Chaque baie dessert les bureaux, une borne Wi-Fi et une salle de réunion.</p>
+<p><strong>Bâtiment B</strong></p>
+<p>Une baie de brassage située au premier étage regroupe deux commutateurs empilés qui raccordent les bureaux des premier et deuxième étages.</p>
+<p>Au rez-de-chaussée, la baie principale centralise les connexions réseau du site : salles mutualisées, serveurs et accès Internet.</p>
+<p>Elle comprend des commutateurs, des équipements de routage et les connexions vers les baies secondaires.</p>
+<h6>5.3.3 Organisation logique</h6>
+<p>Le réseau est organisé en plusieurs sous-réseaux :</p>
+<ul>
+<li>LAN Bureaux : administration et adhérents individuels.</li>
+<li>LAN Serveurs : services informatiques internes.</li>
+<li>DMZ : services accessibles depuis l'extérieur.</li>
+<li>Réseaux des entreprises : espaces réseau dédiés aux entreprises adhérentes.</li>
+<li>Réseaux des réunions : espaces réseau dédiés aux événements.</li>
+</ul>
+<h6>5.3.4 Maquette réseau</h6>
+<p><img src="images/reseau-chasseneuil.png" alt="maquette réseau" /></p>
+<h4>6. Configuration des équipements</h4>
+<p>La configuration des équipements réseau a été réalisée avec Cisco Packet Tracer dans le cadre de l'Atelier 1 — Mission 1.</p>
+<h5>6.1 Présentation</h5>
+<p>La maquette repose sur les équipements suivants :</p>
+<ul>
+<li>Cisco 3560 : commutateur de niveau 3 assurant le routage inter-VLAN et le relais DHCP.</li>
+<li>Cisco 2911 : routeur assurant la liaison WAN.</li>
+<li>Cisco 2960 : commutateurs d'accès pour les bâtiments A et B, le LAN Serveurs et la DMZ.</li>
+<li>Serveur DHCP : attribution automatique des adresses IP aux postes clients.</li>
+<li>Borne Wi-Fi : accès des visiteurs au VLAN 40.</li>
+</ul>
+<h5>6.2 Configuration du commutateur Cisco 3560</h5>
+<p>Le commutateur SW-CORE-CHASSENEUIL constitue le cœur du réseau. Il sépare les réseaux locaux à l'aide de VLAN.</p>
+<p>Les VLAN suivants ont été configurés :</p>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>Nom</th>
+<th>Réseau</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>LAN-BUREAUX</td>
+<td>192.168.2.0/24</td>
+</tr>
+<tr>
+<td>20</td>
+<td>LAN-SERVEURS</td>
+<td>10.2.0.0/24</td>
+</tr>
+<tr>
+<td>30</td>
+<td>DMZ</td>
+<td>172.16.2.0/24</td>
+</tr>
+<tr>
+<td>40</td>
+<td>WIFI-VISITEURS</td>
+<td>192.168.40.0/24</td>
+</tr>
+</tbody>
+</table>
+<p>Le routage inter-VLAN est activé avec la commande ip routing sur le SW-CORE.<br />
+Le relais DHCP est configuré sur les interfaces VLAN 10 et 40 à l'aide de la commande ip helper-address 10.2.0.1.<br />
+Une liste de contrôle d'accès est appliqué au VLAN 40 afin de bloquer l'accès des visiteurs aux réseaux LAN excepté le protocole pour le service DHCP.</p>
+<h6>6.3 Configuration du routeur Cisco 2911</h6>
+<p>Le routeur RT-WAN-CHASSENEUIL représente l'équipement assurant la liaison entre le réseau interne et le réseau extérieur.<br />
+Il est relié au commutateur Cisco 3560 par le réseau de transit 10.0.0.0/30.</p>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Interface</th>
+<th>Adresse IP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cisco 3560</td>
+<td>Gi0/1</td>
+<td>10.0.0.1/30</td>
+</tr>
+<tr>
+<td>Cisco 2911</td>
+<td>Gi0/1</td>
+<td>10.0.0.2/30</td>
+</tr>
+</tbody>
+</table>
+<p>Des routes statiques ont été configurées sur le routeur Cisco 2911 pour joindre les réseaux Bureaux, Serveurs et DMZ via le commutateur Cisco 3560.<br />
+La connectivité a été vérifiée à l'aide de commandes ping et show ip route.</p>
+<h6>6.4 Configuration des commutateurs Cisco 2960</h6>
+<p>Quatre commutateurs Cisco 2960 ont été utilisés pour représenter les équipements d'accès du site de Chasseneuil.</p>
+<table>
+<thead>
+<tr>
+<th>Commutateur</th>
+<th>Fonction</th>
+<th>VLAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW-ACC-BAT-A</td>
+<td>Postes du bâtiment A</td>
+<td>10</td>
+</tr>
+<tr>
+<td>SW-ACC-BAT-B</td>
+<td>Postes du bâtiment A</td>
+<td>10</td>
+</tr>
+<tr>
+<td>SW-SERVEURS</td>
+<td>Serveurs internes</td>
+<td>20</td>
+</tr>
+<tr>
+<td>SW-DMZ</td>
+<td>Serveur en DMZ</td>
+<td>30</td>
+</tr>
+</tbody>
+</table>
+<p>Les ports utilisés ont été configurés en mode access et associés au VLAN correspondant.<br />
+Chaque commutateur est relié au cœur de réseau Cisco 3560.</p>
+<h6>6.5 Configuration du serveur DHCP</h6>
+<p>Le serveur SRV-AD-DNS-DHCP, situé dans le LAN Serveurs, possède l'adresse IP fixe 10.2.0.1/24.<br />
+Le serveur DHCP a des pools pour les clients du réseau 192.168.2.0/24 (LAN-BUREAUX) et du réseau 192.168.40.0/24 (WIFI-VISITEURS).</p>
+<h6>6.6 Configuration du Wi-Fi visiteurs</h6>
+<p>Une borne Wi-Fi a été configurée afin que les visiteurs puissent se connecter au réseau sans fil.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSID</td>
+<td>TiersLieux86-Visiteurs</td>
+</tr>
+<tr>
+<td>Sécurité</td>
+<td>WPA2-PSK (AES)</td>
+</tr>
+<tr>
+<td>VLAN</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>192.168.40.0/24</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>192.168.40.254</td>
+</tr>
+</tbody>
+</table>
+<p>Une liste de contrôle d'accès (ACL) nommée ACL-WIFI-VISITEURS a été appliquée en entrée sur l'interface VLAN 40 du commutateur Cisco 3560.<br />
+Cette ACL autorise les requêtes DHCP et bloque les communications des visiteurs vers les réseaux Bureaux, Serveurs et DMZ.</p>
+<hr />
+<h4>7. Procédures de vérification et tests</h4>
+<h5>7.1 Test de connectivité réseau</h5>
+<p>Les premiers tests ont été réalisés dans Cisco Packet Tracer afin de vérifier le fonctionnement des réseaux du site de Chasseneuil.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serveur DHCP (10.2.0.1) → passerelle (10.2.0.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Attribution DHCP aux PC des bâtiments A et B</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC bâtiment A → passerelle LAN Bureaux (192.168.2.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC bâtiment A → serveur DHCP (10.2.0.1)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC bâtiment A → interface DMZ (172.16.2.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC bâtiment B → passerelle LAN Bureaux (192.168.2.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC bâtiment B → serveur DHCP (10.2.0.1)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Serveur DMZ (172.16.2.11) → passerelle (172.16.2.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC bâtiment A → serveur DMZ (172.16.2.11)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Laptop Wi-Fi → passerelle 192.168.40.254</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Laptop Wi-Fi → LAN Bureaux</td>
+<td>Bloqué (conforme)</td>
+</tr>
+<tr>
+<td>Laptop Wi-Fi → serveur 10.2.0.1</td>
+<td>Bloqué (conforme)</td>
+</tr>
+<tr>
+<td>Laptop Wi-Fi → serveur DMZ 172.16.2.11</td>
+<td>Bloqué (conforme)</td>
+</tr>
+</tbody>
+</table>
+<p>Les tests confirment le fonctionnement du routage entre les réseaux simulés, du relais DHCP et du filtrage du Wi-Fi visiteurs.</p>
+<hr />
+<h4>8. Conclusion</h4>
+<p>Le projet TiersLieux86 dispose désormais d'un environnement de gestion et de suivi sur GitLab.</p>
+<p>La configuration des commutateurs, du routage inter-VLAN, du serveur DHCP et du relais DHCP assure la communication entre les réseaux simulés.</p>
+<p>Le réseau Wi-Fi visiteurs a également été configuré avec un filtrage ACL afin de limiter son accès aux réseaux internes.</p>
+<p>Les tests réalisés ont permis de valider le fonctionnement des principales configurations. L'accès à Internet n'a toutefois pas été simulé.</p>
+<p><a id="atelier-1-mission-2"></a></p>
+<h3>Mission 2 – Infrastructure Hyper-V et services Windows</h3>
+<p><strong>BTS SIO — Option SISR — 2e année</strong></p>
+<p><strong>Site de Chasseneuil</strong></p>
+<p><strong>Atelier 1 — Mission 2</strong></p>
+<hr />
+<h4>1. Présentation de la mission</h4>
+<p>L'objectif est de reproduire, dans Hyper-V, une petite partie de l'infrastructure du site de Chasseneuil. Cette maquette servira pour les tests de domaine, de DHCP et de partage de fichiers.</p>
+<p>La maquette comprend :</p>
+<ul>
+<li>Un serveur Windows Server 2025.</li>
+<li>Un poste client Windows 11 Pro.</li>
+<li>Un routeur virtuel OPNsense.</li>
+</ul>
+<h4>2. Architecture de la plateforme virtuelle</h4>
+<h5>2.1 Les machines utilisées</h5>
+<p>Hyper-V est installé sur un poste Windows 11 Pro. Trois machines virtuelles ont été préparées :</p>
+<ul>
+<li><strong>Windows Server 2025</strong> : futur contrôleur de domaine, serveur DNS et DHCP ;</li>
+<li><strong>Windows 11 Pro</strong> : poste client qui devra rejoindre le domaine ;</li>
+<li><strong>OPNsense</strong> : routeur entre les deux réseaux et relais DHCP.</li>
+</ul>
+<h5>2.2 Organisation réseau</h5>
+<table>
+<thead>
+<tr>
+<th>Réseau</th>
+<th>Adresse</th>
+<th>Passerelle</th>
+<th>Commutateur Hyper-V</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN Serveurs</td>
+<td>10.2.0.0/24</td>
+<td>10.2.0.254</td>
+<td>SW-SERVEURS</td>
+</tr>
+<tr>
+<td>LAN Bureaux</td>
+<td>192.168.2.0/24</td>
+<td>192.168.2.254</td>
+<td>SW-BUREAUX</td>
+</tr>
+</tbody>
+</table>
+<p>Le serveur Windows possède l'adresse IP fixe <code>10.2.0.1</code>.</p>
+<p>Les deux commutateurs servent à séparer les réseaux. OPNsense possède une carte dans chacun d'eux, ce qui lui permet de faire le routage.</p>
+<p>Lors des premiers essais de connectivité, <code>PC01</code> utilisait l'adresse fixe <code>192.168.2.10</code>. Il reçoit désormais une adresse par DHCP ; le bail obtenu est présenté dans la section 4.6.</p>
+<p><img src="images/architecture-chasseneuil.png" alt="architecture réseau" /></p>
+<h4>3. Installation des machines virtuelles</h4>
+<h5>3.1 Windows Server 2025 — SRV-DC01</h5>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>SRV-DC01</td>
+</tr>
+<tr>
+<td>Génération</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Mémoire RAM</td>
+<td>4 Go</td>
+</tr>
+<tr>
+<td>Processeurs virtuels</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Disque</td>
+<td>60 Go (VHDX dynamique)</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>SW-SERVEURS</td>
+</tr>
+<tr>
+<td>Démarrage sécurisé</td>
+<td>Activé</td>
+</tr>
+<tr>
+<td>TPM virtuel</td>
+<td>Activé</td>
+</tr>
+</tbody>
+</table>
+<h5>3.2 OPNsense — FW-CHASSENEUIL</h5>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>FW-CHASSENEUIL</td>
+</tr>
+<tr>
+<td>Génération</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Mémoire RAM</td>
+<td>2 Go</td>
+</tr>
+<tr>
+<td>Processeurs virtuels</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Disque virtuel</td>
+<td>20 Go (VHDX dynamique)</td>
+</tr>
+<tr>
+<td>Système de fichiers</td>
+<td>UFS</td>
+</tr>
+<tr>
+<td>Démarrage sécurisé</td>
+<td>Désactivé</td>
+</tr>
+<tr>
+<td>Carte réseau 1</td>
+<td>SW-SERVEURS</td>
+</tr>
+<tr>
+<td>Carte réseau 2</td>
+<td>SW-BUREAUX</td>
+</tr>
+</tbody>
+</table>
+<p>Les deux interfaces réseau ont été configurées avec des adresses IPv4 statiques.</p>
+<h5>3.3 Windows 11 Pro — PC01</h5>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom de la VM</td>
+<td>PC01</td>
+</tr>
+<tr>
+<td>Génération</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Mémoire RAM</td>
+<td>4 Go</td>
+</tr>
+<tr>
+<td>Processeurs virtuels</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Disque virtuel</td>
+<td>50 Go (VHDX dynamique)</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>SW-BUREAUX</td>
+</tr>
+</tbody>
+</table>
+<h4>4. Configuration réseau et services</h4>
+<h5>4.1 Configuration des interfaces OPNsense</h5>
+<p>Les deux interfaces du routeur ont reçu une adresse IPv4 fixe.</p>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Réseau</th>
+<th>Adresse IP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hn0 (LAN)</td>
+<td>Serveurs</td>
+<td>10.2.0.254/24</td>
+</tr>
+<tr>
+<td>hn1 (OPT1)</td>
+<td>Bureaux</td>
+<td>192.168.2.254/24</td>
+</tr>
+</tbody>
+</table>
+<p>La configuration a été vérifiée avec la commande <code>ifconfig</code>.</p>
+<p><img src="images/interfaces-opnsense.png" alt="Vérification des interfaces OPNsense" /></p>
+<h5>4.2 Vérification de la connectivité réseau</h5>
+<p>Au premier essai, OPNsense ne pouvait pas joindre le serveur en ping. Le pare-feu Windows Server bloquait les requêtes entrantes.</p>
+<p>Une règle ICMPv4 a été ajoutée pour les réseaux <code>10.2.0.0/24</code> et <code>192.168.2.0/24</code>. Le ping entre <code>SRV-DC01</code> (<code>10.2.0.1</code>) et OPNsense (<code>10.2.0.254</code>) fonctionne désormais dans les deux sens, sans désactiver le pare-feu.</p>
+<h5>4.3 Configuration du pare-feu OPNsense</h5>
+<p>Par défaut, l'interface OPT1 bloque le ping. Une règle a donc été ajoutée pour que les postes du réseau Bureaux puissent joindre leur passerelle.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interface</td>
+<td>OPT1</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>In</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>ICMPv4 — Echo Request</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>OPT1 address (192.168.2.254)</td>
+</tr>
+</tbody>
+</table>
+<p>Après application de cette règle, <code>PC01</code> répond bien au test vers <code>192.168.2.254</code>.</p>
+<h5>4.4 Politique de filtrage et règles de pare-feu</h5>
+<h6>4.4.1 Principe retenu</h6>
+<p>OPNsense contrôle les communications entre les réseaux Bureaux et Serveurs. Les pare-feu OPNsense et Windows restent actifs. Les règles ajoutées sont limitées au réseau Bureaux et au contrôleur de domaine <code>SRV-DC01</code>, plutôt que d'autoriser tous les échanges entre les deux réseaux.</p>
+<h6>4.4.2 Règles du pare-feu OPNsense</h6>
+<p>Les règles ci-dessous ont été ajoutées sur l'interface OPT1, dans le sens entrant, du côté du réseau Bureaux (<code>192.168.2.0/24</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Règle</th>
+<th>Source</th>
+<th>Destination</th>
+<th>Protocole / Port</th>
+<th>Action</th>
+<th>Objectif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autoriser ICMP LAN Bureaux vers passerelle</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>OPT1 address (192.168.2.254)</td>
+<td>ICMPv4 — Echo Request</td>
+<td>Pass</td>
+<td>Autoriser les tests de connectivité vers la passerelle</td>
+</tr>
+<tr>
+<td>Autoriser ICMP Bureaux vers Serveurs</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>LAN network (10.2.0.0/24)</td>
+<td>ICMPv4 — Echo Request</td>
+<td>Pass</td>
+<td>Autoriser les tests de connectivité entre les réseaux</td>
+</tr>
+<tr>
+<td>Autoriser DNS Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP/UDP 53</td>
+<td>Pass</td>
+<td>Autoriser la résolution DNS depuis les postes clients</td>
+</tr>
+<tr>
+<td>Autoriser SMB Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP 445</td>
+<td>Pass</td>
+<td>Permettre l'accès aux dossiers partagés du serveur</td>
+</tr>
+<tr>
+<td>Autoriser LDAP Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP/UDP 389</td>
+<td>Pass</td>
+<td>Communication avec l'annuaire Active Directory</td>
+</tr>
+<tr>
+<td>Autoriser Kerberos Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP/UDP 88</td>
+<td>Pass</td>
+<td>Authentification Kerberos</td>
+</tr>
+<tr>
+<td>Autoriser RPC Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP 135</td>
+<td>Pass</td>
+<td>Accès au service RPC Endpoint Mapper</td>
+</tr>
+<tr>
+<td>Autoriser RPC dynamique Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP 49152-65535</td>
+<td>Pass</td>
+<td>Communications RPC dynamiques avec Windows Server</td>
+</tr>
+<tr>
+<td>Autoriser Kerberos Password Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>TCP/UDP 464</td>
+<td>Pass</td>
+<td>Opérations de changement et de gestion des mots de passe Kerberos</td>
+</tr>
+<tr>
+<td>Autoriser NTP Bureaux vers SRV-DC01</td>
+<td>OPT1 network (192.168.2.0/24)</td>
+<td>10.2.0.1</td>
+<td>UDP 123</td>
+<td>Pass</td>
+<td>Synchronisation horaire avec le serveur</td>
+</tr>
+</tbody>
+</table>
+<h6>4.4.3 Règles du pare-feu Windows Server 2025</h6>
+<p>Une règle entrante a été créée pour autoriser les requêtes ICMPv4 provenant des réseaux internes.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>Autoriser ICMPv4 - LAN Serveurs</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Entrant</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Autoriser</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>ICMPv4</td>
+</tr>
+<tr>
+<td>Type ICMP</td>
+<td>Echo Request</td>
+</tr>
+<tr>
+<td>Sources autorisées</td>
+<td>10.2.0.0/24 et 192.168.2.0/24</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>SRV-DC01 (10.2.0.1)</td>
+</tr>
+<tr>
+<td>Profils</td>
+<td>Domaine, Privé, Public</td>
+</tr>
+</tbody>
+</table>
+<p>Elle a été ajoutée après l'échec du premier ping lancé depuis OPNsense vers le serveur.</p>
+<h6>4.4.4 Règles du pare-feu Windows 11 Pro</h6>
+<p>Lors des tests réalisés avec l'adresse fixe <code>192.168.2.10</code>, une règle entrante a été créée sur <code>PC01</code> pour autoriser les requêtes ICMP provenant d'OPNsense et du serveur.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>Autoriser ICMPv4 - OPNsense</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Entrant</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Autoriser</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>ICMPv4</td>
+</tr>
+<tr>
+<td>Type ICMP</td>
+<td>Echo Request</td>
+</tr>
+<tr>
+<td>Sources autorisées</td>
+<td>192.168.2.254 et 10.2.0.1</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>PC01 (192.168.2.10)</td>
+</tr>
+<tr>
+<td>Profils</td>
+<td>Domaine, Privé, Public</td>
+</tr>
+</tbody>
+</table>
+<p>Elle permet donc de tester <code>PC01</code> sans couper le pare-feu Windows.</p>
+<h6>4.4.5 Configuration du relais DHCP</h6>
+<p>Le service DHCRelay d'OPNsense a été configuré pour transmettre les requêtes DHCP du réseau Bureaux vers Windows Server 2025.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service</td>
+<td>DHCRelay</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>OPT1</td>
+</tr>
+<tr>
+<td>Réseau client</td>
+<td>192.168.2.0/24</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Serveur DHCP</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Agent Information</td>
+<td>Désactivé</td>
+</tr>
+<tr>
+<td>Depend on (CARP)</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p>Le fonctionnement du relais DHCP a été validé : <code>PC01</code>, situé sur un sous-réseau différent du serveur DHCP, a reçu un bail par son intermédiaire.</p>
+<h6>4.4.6 Résultats des tests</h6>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRV-DC01 vers OPNsense LAN (10.2.0.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>OPNsense vers SRV-DC01 (10.2.0.1)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC01 vers OPNsense OPT1 (192.168.2.254)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>OPNsense vers PC01 (192.168.2.10, avant DHCP)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC01 vers SRV-DC01 (10.2.0.1)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>SRV-DC01 vers PC01 (192.168.2.10, avant DHCP)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Découverte du contrôleur de domaine via DNS SRV depuis PC01</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Connexion LDAP TCP 389 depuis PC01 vers SRV-DC01</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Connexion Kerberos TCP 88</td>
+<td>Non vérifié individuellement</td>
+</tr>
+<tr>
+<td>Connexion RPC TCP 135</td>
+<td>Non vérifié individuellement</td>
+</tr>
+<tr>
+<td>Connexion RPC dynamique TCP 49152-65535</td>
+<td>Non vérifié individuellement</td>
+</tr>
+<tr>
+<td>Connexion Kerberos Password TCP/UDP 464</td>
+<td>Non vérifié individuellement</td>
+</tr>
+<tr>
+<td>Synchronisation NTP UDP 123</td>
+<td>Non vérifiée individuellement</td>
+</tr>
+<tr>
+<td>Attribution DHCP à PC01</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Adresse IPv4 attribuée</td>
+<td>192.168.2.100</td>
+</tr>
+<tr>
+<td>Nom du client</td>
+<td>PC01.tierslieux86.fr</td>
+</tr>
+<tr>
+<td>Attribution via le relais DHCP OPNsense</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Expiration du bail</td>
+<td>09/11/2026 à 17:19:16</td>
+</tr>
+<tr>
+<td>Accès au partage SMB depuis PC01</td>
+<td>Réussi (voir section 6.7)</td>
+</tr>
+<tr>
+<td>Jonction de PC01 au domaine tierslieux86.fr</td>
+<td>Réussi</td>
+</tr>
+</tbody>
+</table>
+<h6>4.4.7 À compléter</h6>
+<p>Les règles actuelles suffisent pour les tests de communication. Elles seront revues lorsque le domaine, le DHCP et les partages seront utilisés, car ces services peuvent nécessiter des flux supplémentaires.</p>
+<p>La jonction réussie de <code>PC01</code> au domaine confirme le fonctionnement global des communications nécessaires à cette opération. Elle ne constitue toutefois pas une validation individuelle des ports qui n'ont pas été testés séparément.</p>
+<p>Les informations DHCP ci-dessus ont été vérifiées dans la console DHCP de Windows Server, dans <strong>IPv4 → Étendue LAN-Bureaux → Baux d'adresses</strong>.</p>
+<h5>4.5 Vérification du service DNS</h5>
+<p>Le DNS est installé sur <code>SRV-DC01</code> (<code>10.2.0.1</code>) depuis la création du contrôleur de domaine.</p>
+<p>Tests réalisés depuis <code>SRV-DC01</code> :</p>
+<ul>
+<li><code>Get-Service DNS</code> : état <strong>Running</strong>.</li>
+<li><code>Resolve-DnsName SRV-DC01.tierslieux86.fr -Server 10.2.0.1 -Type A</code> : résolution vers <code>10.2.0.1</code> réussie.</li>
+</ul>
+<h5>4.6 Installation du service DHCP Windows</h5>
+<p>Le rôle <strong>Serveur DHCP</strong> a été installé sur <code>SRV-DC01</code>. L'étendue IPv4 <code>LAN-Bureaux</code> a été créée et activée. Le serveur DHCP fonctionne dans l'environnement Active Directory <code>tierslieux86.fr</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serveur DHCP</td>
+<td>SRV-DC01</td>
+</tr>
+<tr>
+<td>Adresse du serveur</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Nom de l'étendue</td>
+<td>LAN-Bureaux</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>192.168.2.0/24</td>
+</tr>
+<tr>
+<td>Plage d'attribution</td>
+<td>192.168.2.100 à 192.168.2.199</td>
+</tr>
+<tr>
+<td>Masque</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Passerelle (option 003)</td>
+<td>192.168.2.254</td>
+</tr>
+<tr>
+<td>Serveur DNS (option 006)</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Domaine DNS (option 015)</td>
+<td>tierslieux86.fr</td>
+</tr>
+<tr>
+<td>Durée du bail</td>
+<td>8 jours</td>
+</tr>
+<tr>
+<td>État de l'étendue</td>
+<td>Activée</td>
+</tr>
+</tbody>
+</table>
+<h4>5. Active Directory, utilisateurs et groupes</h4>
+<h5>5.1 Installation du domaine Active Directory</h5>
+<p>Le rôle AD DS a été installé sur <code>SRV-DC01</code> et le serveur a été promu en contrôleur de domaine. Le serveur a redémarré après la promotion.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contrôleur de domaine</td>
+<td>SRV-DC01</td>
+</tr>
+<tr>
+<td>Système</td>
+<td>Windows Server 2025</td>
+</tr>
+<tr>
+<td>Domaine DNS</td>
+<td>tierslieux86.fr</td>
+</tr>
+<tr>
+<td>Nom NetBIOS</td>
+<td>TIERSLIEUX86</td>
+</tr>
+</tbody>
+</table>
+<p>La commande <code>Get-ADDomain</code> a permis de vérifier le nom du domaine et le nom NetBIOS.</p>
+<p>Le poste <code>PC01</code>, sous Windows 11 Pro, reçoit actuellement l'adresse <code>192.168.2.100</code> par DHCP. Le contrôleur de domaine <code>SRV-DC01</code> utilise l'adresse <code>10.2.0.1</code>. La jonction de <code>PC01</code> au domaine <code>tierslieux86.fr</code>, puis l'ouverture d'une session avec un utilisateur du domaine, ont été réalisées avec succès.</p>
+<h5>5.2 Compte d'administration nominatif</h5>
+<p>Les unités d’organisation (OU) du domaine <code>tierslieux86.fr</code> sont organisées comme suit :</p>
+<pre><code class="language-text">tierslieux86.fr
+├── OU-Administration
+│   └── adm.alsack
+├── OU-Personnel
+│   ├── OU-Employes
+│   └── OU-Responsables
+├── OU-Adherents
+├── OU-ESporting
+├── OU-Ordinateurs
+│   └── PC01
+└── OU-Groupes
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>OU</th>
+<th>Rôle / contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OU-Administration</code></td>
+<td>Comptes administrateurs nominatifs</td>
+</tr>
+<tr>
+<td><code>OU-Personnel</code></td>
+<td>Employés et responsables</td>
+</tr>
+<tr>
+<td><code>OU-Personnel/OU-Employes</code></td>
+<td>Comptes des employés</td>
+</tr>
+<tr>
+<td><code>OU-Personnel/OU-Responsables</code></td>
+<td>Comptes des responsables</td>
+</tr>
+<tr>
+<td><code>OU-Adherents</code></td>
+<td>Comptes des adhérents</td>
+</tr>
+<tr>
+<td><code>OU-ESporting</code></td>
+<td>Comptes de l’entreprise e-sporting</td>
+</tr>
+<tr>
+<td><code>OU-Ordinateurs</code></td>
+<td>Postes clients du domaine</td>
+</tr>
+<tr>
+<td><code>OU-Groupes</code></td>
+<td>Groupes de sécurité et de distribution du domaine</td>
+</tr>
+</tbody>
+</table>
+<p>Le compte ordinateur <code>PC01</code> est déplacé de son emplacement par défaut vers l’OU <code>OU-Ordinateurs</code>.</p>
+<p>Le compte administrateur nominatif de <strong>Kévin Alsack</strong>, <code>adm.alsack</code>, a été créé selon la convention <code>adm.nomInitialePrénom</code> et ajouté au groupe <strong>Admins du domaine</strong>. Il appartient également au groupe <strong>Utilisateurs du domaine</strong>.</p>
+<p>La connexion avec <code>TIERSLIEUX86\adm.alsack</code> a été testée sur <code>SRV-DC01</code> et fonctionne. Le compte <code>Administrateur</code> intégré n'a pas été supprimé.</p>
+<p>Aucun mot de passe n'est consigné dans ce document.</p>
+<h5>5.3 Utilisateurs et groupes configurés</h5>
+<p>Les comptes ci-dessous ont été créés dans les OU prévues. Les groupes globaux associés sont placés dans l’OU <code>OU-Groupes</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Nom complet</th>
+<th>Identifiant</th>
+<th>OU</th>
+<th>Groupe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kévin Alsack</td>
+<td><code>adm.alsack</code></td>
+<td><code>OU-Administration</code></td>
+<td><code>Admins du domaine</code></td>
+</tr>
+<tr>
+<td>Thomas Bernard</td>
+<td><code>bernardt</code></td>
+<td><code>OU-Employes</code></td>
+<td><code>GG-Employes</code></td>
+</tr>
+<tr>
+<td>Julie Moreau</td>
+<td><code>moreauj</code></td>
+<td><code>OU-Employes</code></td>
+<td><code>GG-Employes</code></td>
+</tr>
+<tr>
+<td>Sophie Laurent</td>
+<td><code>laurents</code></td>
+<td><code>OU-Responsables</code></td>
+<td><code>GG-Responsables</code></td>
+</tr>
+<tr>
+<td>Nicolas Petit</td>
+<td><code>petitn</code></td>
+<td><code>OU-Responsables</code></td>
+<td><code>GG-Responsables</code></td>
+</tr>
+<tr>
+<td>Lucas Martin</td>
+<td><code>martinl</code></td>
+<td><code>OU-Adherents</code></td>
+<td><code>GG-Adherents</code></td>
+</tr>
+<tr>
+<td>Emma Dubois</td>
+<td><code>duboise</code></td>
+<td><code>OU-Adherents</code></td>
+<td><code>GG-Adherents</code></td>
+</tr>
+<tr>
+<td>Hugo Lefebvre</td>
+<td><code>lefebvreh</code></td>
+<td><code>OU-ESporting</code></td>
+<td><code>GG-ESporting</code></td>
+</tr>
+<tr>
+<td>Camille Roux</td>
+<td><code>rouxc</code></td>
+<td><code>OU-ESporting</code></td>
+<td><code>GG-ESporting</code></td>
+</tr>
+</tbody>
+</table>
+<h4>6. Dossiers partagés et autorisations</h4>
+<h5>6.1 Création du partage SMB</h5>
+<p>Un dossier partagé nommé <code>Commun</code> a été configuré sur le serveur Windows Server 2025 <code>SRV-DC01</code>.</p>
+<p>Ce partage permet aux utilisateurs du domaine <code>tierslieux86.fr</code> d'accéder aux ressources correspondant à leur service.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serveur</td>
+<td>SRV-DC01</td>
+</tr>
+<tr>
+<td>Chemin local</td>
+<td><code>C:\Partages\Commun</code></td>
+</tr>
+<tr>
+<td>Nom du partage</td>
+<td>Commun</td>
+</tr>
+<tr>
+<td>Chemin réseau</td>
+<td><code>\\SRV-DC01\Commun</code></td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>SMB</td>
+</tr>
+<tr>
+<td>Énumération basée sur l'accès (ABE)</td>
+<td>Désactivée</td>
+</tr>
+</tbody>
+</table>
+<p>L'énumération basée sur l'accès est désactivée afin de permettre aux utilisateurs de voir les différents dossiers de service, sans nécessairement pouvoir accéder à leur contenu.</p>
+<h5>6.2 Organisation des dossiers</h5>
+<p>Le partage <code>Commun</code> contient quatre sous-dossiers :</p>
+<pre><code class="language-text">C:\Partages\Commun\
+├── Employes
+├── Responsables
+├── Adherents
+└── ESporting
+</code></pre>
+<p>Chaque dossier dispose d'autorisations NTFS adaptées aux utilisateurs concernés.</p>
+<h5>6.3 Autorisations du partage SMB</h5>
+<p>Les autorisations SMB permettent de contrôler l'accès au partage depuis le réseau.</p>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Autorisation SMB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilisateurs authentifiés</td>
+<td>Lecture et modification</td>
+</tr>
+<tr>
+<td>Admins du domaine</td>
+<td>Contrôle total</td>
+</tr>
+</tbody>
+</table>
+<p>Les autorisations SMB permettent l'accès au partage, tandis que les permissions NTFS définissent précisément les droits sur les dossiers et les fichiers.</p>
+<h5>6.4 Gestion des autorisations avec AGDLP</h5>
+<p>Les autorisations sont organisées selon le principe AGDLP :</p>
+<p><strong>Accounts → Global → Domain Local → Permissions</strong></p>
+<ul>
+<li>Les utilisateurs sont membres de groupes globaux (GG), selon leur fonction.</li>
+<li>Les groupes globaux sont ajoutés aux groupes de domaine local (GL).</li>
+<li>Les permissions NTFS sont attribuées aux groupes GL.</li>
+</ul>
+<p>Les groupes suivants ont été créés dans <code>OU-Groupes</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe GL</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GL-Commun-R</td>
+<td>Lecture du dossier racine Commun</td>
+</tr>
+<tr>
+<td>GL-Employes-RW</td>
+<td>Modification du dossier Employes</td>
+</tr>
+<tr>
+<td>GL-Responsables-RW</td>
+<td>Modification du dossier Responsables</td>
+</tr>
+<tr>
+<td>GL-Adherents-RW</td>
+<td>Modification du dossier Adherents</td>
+</tr>
+<tr>
+<td>GL-ESporting-RW</td>
+<td>Modification du dossier ESporting</td>
+</tr>
+<tr>
+<td>GL-Commun-FC</td>
+<td>Administration du partage Commun</td>
+</tr>
+</tbody>
+</table>
+<p>Un groupe global <code>GG-Admins-Fichiers</code> a également été créé pour regrouper les comptes chargés de l'administration des fichiers.</p>
+<h5>6.5 Autorisations NTFS</h5>
+<p>L'héritage NTFS provenant du dossier parent a été désactivé sur <code>C:\Partages\Commun</code>.</p>
+<p>Les autorisations suivantes ont été définies sur le dossier racine :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Autorisation</th>
+<th>Application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BUILTIN\Administrateurs</td>
+<td>Contrôle total</td>
+<td>Ce dossier, sous-dossiers et fichiers</td>
+</tr>
+<tr>
+<td>SYSTÈME</td>
+<td>Contrôle total</td>
+<td>Ce dossier, sous-dossiers et fichiers</td>
+</tr>
+<tr>
+<td>GL-Commun-FC</td>
+<td>Contrôle total</td>
+<td>Ce dossier, sous-dossiers et fichiers</td>
+</tr>
+<tr>
+<td>GL-Commun-R</td>
+<td>Lecture et exécution</td>
+<td>Ce dossier uniquement</td>
+</tr>
+</tbody>
+</table>
+<p>Chaque sous-dossier conserve les autorisations administratives héritées du dossier <code>Commun</code> et possède une autorisation supplémentaire :</p>
+<table>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Groupe autorisé</th>
+<th>Permission NTFS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Employes</td>
+<td>GL-Employes-RW</td>
+<td>Modification</td>
+</tr>
+<tr>
+<td>Responsables</td>
+<td>GL-Responsables-RW</td>
+<td>Modification</td>
+</tr>
+<tr>
+<td>Adherents</td>
+<td>GL-Adherents-RW</td>
+<td>Modification</td>
+</tr>
+<tr>
+<td>ESporting</td>
+<td>GL-ESporting-RW</td>
+<td>Modification</td>
+</tr>
+</tbody>
+</table>
+<p>Les autres groupes métiers ne disposent pas d'autorisation NTFS sur les dossiers qui ne leur sont pas destinés.</p>
+<h5>6.6 Associations entre les groupes GG et GL</h5>
+<p>Les groupes globaux sont associés aux groupes de domaine local afin de centraliser la gestion des permissions.</p>
+<table>
+<thead>
+<tr>
+<th>Groupe GL</th>
+<th>Groupe(s) GG membre(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GL-Commun-R</td>
+<td>GG-Employes, GG-Responsables, GG-Adherents, GG-ESporting</td>
+</tr>
+<tr>
+<td>GL-Employes-RW</td>
+<td>GG-Employes</td>
+</tr>
+<tr>
+<td>GL-Responsables-RW</td>
+<td>GG-Responsables</td>
+</tr>
+<tr>
+<td>GL-Adherents-RW</td>
+<td>GG-Adherents</td>
+</tr>
+<tr>
+<td>GL-ESporting-RW</td>
+<td>GG-ESporting</td>
+</tr>
+<tr>
+<td>GL-Commun-FC</td>
+<td>GG-Admins-Fichiers</td>
+</tr>
+</tbody>
+</table>
+<p>Les responsables bénéficient également des autorisations correspondant à leurs autres appartenances de groupe.</p>
+<h5>6.7 Tests des autorisations</h5>
+<p>Les tests ont été effectués depuis <code>PC01</code>, sous Windows 11 Pro, avec différents comptes du domaine.</p>
+<p>Le partage a été accessible depuis l'Explorateur Windows à l'adresse :</p>
+<p><code>\\SRV-DC01\Commun</code></p>
+<table>
+<thead>
+<tr>
+<th>Compte testé</th>
+<th>Groupe métier</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bernardt</td>
+<td>GG-Employes</td>
+<td>Accès et modification du dossier Employes réussis</td>
+</tr>
+<tr>
+<td>laurents</td>
+<td>GG-Responsables</td>
+<td>Accès aux dossiers autorisés réussi</td>
+</tr>
+<tr>
+<td>martinl</td>
+<td>GG-Adherents</td>
+<td>Accès et modification du dossier Adherents réussis</td>
+</tr>
+<tr>
+<td>lefebvreh</td>
+<td>GG-ESporting</td>
+<td>Accès et modification du dossier ESporting réussis</td>
+</tr>
+</tbody>
+</table>
+<p>Les tests avec les différents profils ont confirmé que les utilisateurs disposent des droits correspondant à leurs groupes et que les accès non autorisés sont refusés.</p>
+<p>Les autorisations SMB et NTFS fonctionnent conformément à l'organisation AGDLP mise en place.</p>
+<h4>7. Tests de fonctionnement</h4>
+<h5>7.1 Connectivité réseau</h5>
+<p>Des tests de connectivité ont été réalisés entre les machines virtuelles des réseaux Serveurs et Bureaux.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRV-DC01 vers OPNsense</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>OPNsense vers SRV-DC01</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC01 vers sa passerelle 192.168.2.254</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>PC01 vers SRV-DC01 (10.2.0.1)</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>SRV-DC01 vers PC01</td>
+<td>Réussi</td>
+</tr>
+</tbody>
+</table>
+<p>Le routage entre les deux sous-réseaux fonctionne conformément aux règles de pare-feu configurées.</p>
+<h5>7.2 Active Directory et DNS</h5>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fonctionnement des services AD DS, DNS et Netlogon</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Résolution DNS de SRV-DC01.tierslieux86.fr</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Découverte du contrôleur de domaine avec nltest</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Jonction de PC01 au domaine tierslieux86.fr</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Ouverture de session avec un utilisateur du domaine</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Actualisation des stratégies avec gpupdate /force</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Vérification des stratégies avec gpresult /r</td>
+<td>Réussi</td>
+</tr>
+</tbody>
+</table>
+<h5>7.3 DHCP</h5>
+<p>Le serveur DHCP Windows attribue les configurations IPv4 aux postes du réseau Bureaux grâce au relais DHCP configuré sur OPNsense.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attribution d'une adresse IP à PC01</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Adresse attribuée</td>
+<td>192.168.2.100</td>
+</tr>
+<tr>
+<td>Passerelle DHCP</td>
+<td>192.168.2.254</td>
+</tr>
+<tr>
+<td>Serveur DNS DHCP</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Domaine DNS</td>
+<td>tierslieux86.fr</td>
+</tr>
+<tr>
+<td>Fonctionnement du relais DHCP</td>
+<td>Réussi</td>
+</tr>
+</tbody>
+</table>
+<p>Une anomalie a été constatée pendant les tests : l'option DHCP <code>003 Routeur</code> était absente.</p>
+<p>L'ajout de la passerelle <code>192.168.2.254</code>, suivi du renouvellement du bail DHCP sur PC01, a permis de rétablir la connexion au domaine.</p>
+<h5>7.4 Partage SMB et autorisations NTFS</h5>
+<p>Les tests ont été effectués depuis PC01 avec différents comptes utilisateurs du domaine.</p>
+<table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Employés</td>
+<td>Accès et modification du dossier Employes</td>
+</tr>
+<tr>
+<td>Responsables</td>
+<td>Accès aux dossiers autorisés</td>
+</tr>
+<tr>
+<td>Adhérents</td>
+<td>Accès et modification du dossier Adherents</td>
+</tr>
+<tr>
+<td>E-sporting</td>
+<td>Accès et modification du dossier ESporting</td>
+</tr>
+<tr>
+<td>Accès aux dossiers non autorisés</td>
+<td>Refusé</td>
+</tr>
+</tbody>
+</table>
+<p>La gestion des autorisations repose sur le principe AGDLP, avec des groupes globaux (GG) et des groupes de domaine local (GL).</p>
+<p>Les permissions SMB et NTFS ont été vérifiées avec succès.</p>
+<h5>7.5 Bilan des tests</h5>
+<p>Les tests confirment que la maquette virtuelle de TiersLieux86 Chasseneuil fonctionne dans les cas prévus.</p>
+<p>Les services réseau, Active Directory, DNS, DHCP et le partage SMB ont été vérifiés.</p>
+<p>Les droits d'accès obtenus correspondent aux groupes de sécurité configurés.</p>
+<h4>8. Conclusion</h4>
+<p>J'ai mis en place un prototype virtuel de l'infrastructure du site de Chasseneuil à l'aide d'Hyper-V.</p>
+<p>L'environnement comprend un serveur Windows Server 2025, un poste client Windows 11 Pro et un pare-feu OPNsense assurant le routage entre les réseaux Serveurs et Bureaux.</p>
+<p>Les services Active Directory, DNS et DHCP ont été configurés et testés. Le poste PC01 a été intégré au domaine <code>tierslieux86.fr</code> et reçoit sa configuration réseau automatiquement grâce au relais DHCP d'OPNsense.</p>
+<p>Un partage SMB nommé <code>Commun</code> a également été mis en place. Les autorisations NTFS sont gérées à l'aide des groupes de sécurité Active Directory, selon le principe AGDLP.</p>
+<p>Les différents tests réalisés ont permis de valider la connectivité réseau, l'authentification au domaine et les droits d'accès aux dossiers partagés.</p>
+<h2>Atelier 2 – Accueil de ValorElec</h2>
+<p><a id="atelier-2-mission-1"></a></p>
+<h3>Mission 1 – Intégration de ValorElec au domaine</h3>
+<h4>1. Présentation de la mission</h4>
+<h5>1.1 Contexte</h5>
+<p>Dans le cadre de l'évolution de l'infrastructure TiersLieux86, le site de Chasseneuil doit accueillir une nouvelle entreprise : ValorElec.</p>
+<p>L'objectif est de lui fournir un réseau dédié, isolé des autres réseaux internes, tout en conservant l'accès aux services mutualisés nécessaires.</p>
+<h5>1.2 Objectifs techniques</h5>
+<ul>
+<li>Adapter le plan d'adressage réseau.</li>
+<li>Intégrer ValorElec à la maquette Cisco Packet Tracer.</li>
+<li>Configurer le VLAN et les équipements associés.</li>
+<li>Adapter le DHCP et le routage.</li>
+<li>Isoler les communications réseau.</li>
+<li>Organiser les utilisateurs et groupes Active Directory.</li>
+<li>Automatiser les opérations demandées avec PowerShell.</li>
+</ul>
+<h4>2. Évolution de la maquette Packet Tracer</h4>
+<h5>2.1 Infrastructure existante</h5>
+<p>La maquette initiale comporte un commutateur central de niveau 3, un routeur WAN, un réseau Serveurs, un réseau Bureaux, une DMZ et un réseau Wi-Fi visiteurs.</p>
+<p>Les configurations existantes ont été conservées lors de l'ajout de ValorElec.</p>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>Réseau</th>
+<th>Passerelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 — Bureaux</td>
+<td>192.168.2.0/24</td>
+<td>192.168.2.254</td>
+</tr>
+<tr>
+<td>20 — Serveurs</td>
+<td>10.2.0.0/24</td>
+<td>10.2.0.254</td>
+</tr>
+<tr>
+<td>30 — DMZ</td>
+<td>172.16.2.0/24</td>
+<td>172.16.2.254</td>
+</tr>
+<tr>
+<td>40 — Wi-Fi visiteurs</td>
+<td>192.168.40.0/24</td>
+<td>192.168.40.254</td>
+</tr>
+</tbody>
+</table>
+<h5>2.2 Réseau ValorElec</h5>
+<p>Un nouveau réseau a été créé pour l'entreprise ValorElec.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VLAN</td>
+<td>101</td>
+</tr>
+<tr>
+<td>Nom du VLAN</td>
+<td>VALORELEC</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>172.17.101.0/24</td>
+</tr>
+<tr>
+<td>Masque</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>172.17.101.254</td>
+</tr>
+<tr>
+<td>Serveur DHCP</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Serveur DNS</td>
+<td>10.2.0.1</td>
+</tr>
+</tbody>
+</table>
+<h5>2.3 Équipements ajoutés</h5>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW-VALORELEC</td>
+<td>Commutateur dédié</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Poste de validation</td>
+</tr>
+</tbody>
+</table>
+<p>Le commutateur ValorElec est raccordé au cœur de réseau.</p>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Interface</th>
+<th>Connexion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SW-CORE-CHASSENEUIL</td>
+<td>Fa0/6</td>
+<td>SW-VALORELEC Gi0/1</td>
+</tr>
+<tr>
+<td>SW-VALORELEC</td>
+<td>Fa0/1</td>
+<td>PC-VALORELEC-01 Fa0</td>
+</tr>
+</tbody>
+</table>
+<p>Les ports concernés ont été configurés en mode access dans le VLAN 101.</p>
+<p>La figure ci-dessous présente la maquette Packet Tracer après l'intégration du réseau ValorElec.</p>
+<p><img src="images/architecture-valorelec.png" alt="Architecture réseau comprenant le réseau ValorElec" /></p>
+<h5>2.4 Configuration du routage</h5>
+<p>Le routage inter-VLAN est assuré par le commutateur central SW-CORE-CHASSENEUIL.</p>
+<p>Une interface VLAN 101 a été créée avec la configuration suivante :</p>
+<pre><code class="language-cisco">interface Vlan101
+ description Passerelle-VALORELEC
+ ip address 172.17.101.254 255.255.255.0
+ ip helper-address 10.2.0.1
+ no shutdown
+</code></pre>
+<p>Le routage IPv4 était déjà activé sur le commutateur central avec la commande <code>ip routing</code>.</p>
+<h5>2.5 Configuration DHCP</h5>
+<p>Une nouvelle étendue DHCP a été ajoutée sur le serveur SRV-AD-DNS-DHCP dans Packet Tracer.</p>
+<p>Le relais DHCP du VLAN 101 utilise l'adresse <code>10.2.0.1</code>.</p>
+<p>Configuration obtenue sur le poste de test :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur obtenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adresse IPv4</td>
+<td>172.17.101.100</td>
+</tr>
+<tr>
+<td>Masque</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>172.17.101.254</td>
+</tr>
+<tr>
+<td>Serveur DHCP</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>10.2.0.1</td>
+</tr>
+</tbody>
+</table>
+<p>L'attribution automatique a été testée avec succès.</p>
+<h4>3. Sécurité et isolation réseau</h4>
+<h5>3.1 ACL ValorElec</h5>
+<p>Une ACL étendue nommée <code>ACL-VALORELEC</code> a été créée sur le commutateur central pour filtrer les communications provenant du VLAN 101.</p>
+<p>Application demandée : interface <code>Vlan101</code>, direction entrante (<code>in</code>).</p>
+<table>
+<thead>
+<tr>
+<th>N°</th>
+<th>Action</th>
+<th>Protocole</th>
+<th>Source</th>
+<th>Destination</th>
+<th>Ports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Permit</td>
+<td>UDP</td>
+<td>Any, source 68</td>
+<td>Any, destination 67</td>
+<td>DHCP 68 → 67</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Permit</td>
+<td>IP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>Tous</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Deny</td>
+<td>IP</td>
+<td>172.17.101.0/24</td>
+<td>192.168.2.0/24</td>
+<td>Tous</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Deny</td>
+<td>IP</td>
+<td>172.17.101.0/24</td>
+<td>172.16.2.0/24</td>
+<td>Tous</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Deny</td>
+<td>IP</td>
+<td>172.17.101.0/24</td>
+<td>192.168.40.0/24</td>
+<td>Tous</td>
+</tr>
+<tr>
+<td>60</td>
+<td>Deny</td>
+<td>IP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.0/24</td>
+<td>Tous</td>
+</tr>
+<tr>
+<td>70</td>
+<td>Permit</td>
+<td>IP</td>
+<td>172.17.101.0/24</td>
+<td>Any</td>
+<td>Tous</td>
+</tr>
+</tbody>
+</table>
+<p>La règle 20 autorise les communications avec le serveur mutualisé <code>10.2.0.1</code> avant le blocage général du réseau Serveurs.</p>
+<p>La règle 70 conserve les autres destinations autorisées par défaut, hors réseaux explicitement bloqués.</p>
+<h5>3.2 Adaptation de l'ACL Wi-Fi visiteurs</h5>
+<p>L'ACL existante <code>ACL-WIFI-VISITEURS</code> a été complétée pour empêcher les visiteurs d'accéder à ValorElec.</p>
+<p>Nouvelle règle :</p>
+<pre><code class="language-cisco">45 deny ip 192.168.40.0 0.0.0.255 172.17.101.0 0.0.0.255
+</code></pre>
+<p>Cette règle est placée avant la règle 50 autorisant les autres destinations.</p>
+<p>Application demandée : interface <code>Vlan40</code>, direction entrante (<code>in</code>).</p>
+<h5>3.3 Vérifications et tests</h5>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Destination</th>
+<th>Résultat observé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Passerelle 172.17.101.254</td>
+<td>Ping réussi</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Serveur 10.2.0.1</td>
+<td>Ping réussi</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Réseau Bureaux</td>
+<td>Ping bloqué</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>DMZ</td>
+<td>Ping bloqué</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Wi-Fi visiteurs</td>
+<td>Ping bloqué</td>
+</tr>
+<tr>
+<td>Wi-Fi visiteurs</td>
+<td>Poste ValorElec 172.17.101.100</td>
+<td>Ping bloqué</td>
+</tr>
+<tr>
+<td>Wi-Fi visiteurs</td>
+<td>Passerelle 192.168.40.254</td>
+<td>Ping réussi</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Attribution DHCP</td>
+<td>Réussie</td>
+</tr>
+</tbody>
+</table>
+<p>Les essais de filtrage ont donné les résultats attendus.</p>
+<h4>4. Adaptation de l'infrastructure Hyper-V</h4>
+<h5>4.1 Objectif</h5>
+<p>L'objectif est de fournir un réseau dédié à ValorElec, tout en préservant les réseaux Bureaux et Serveurs existants.</p>
+<h5>4.2 Création du réseau virtuel ValorElec</h5>
+<p>Un nouveau commutateur virtuel privé a été créé dans Hyper-V.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>SW-VALORELEC</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>Privé</td>
+</tr>
+<tr>
+<td>Réseau IPv4</td>
+<td>172.17.101.0/24</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>172.17.101.254</td>
+</tr>
+<tr>
+<td>Pare-feu et routage</td>
+<td>OPNsense 26.7</td>
+</tr>
+</tbody>
+</table>
+<p>Les commutateurs existants <code>SW-BUREAUX</code> et <code>SW-SERVEURS</code> ont été conservés sans modification.</p>
+<p>Une troisième carte réseau a été ajoutée à la VM OPNsense et connectée à <code>SW-VALORELEC</code>.</p>
+<h5>4.3 Configuration des interfaces OPNsense</h5>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Carte</th>
+<th>Adresse IPv4</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN</td>
+<td>hn0</td>
+<td>10.2.0.254/24</td>
+<td>Réseau Serveurs</td>
+</tr>
+<tr>
+<td>OPT1</td>
+<td>hn1</td>
+<td>192.168.2.254/24</td>
+<td>Réseau Bureaux</td>
+</tr>
+<tr>
+<td>OPT2 / VALORELEC</td>
+<td>hn2</td>
+<td>172.17.101.254/24</td>
+<td>Réseau ValorElec</td>
+</tr>
+</tbody>
+</table>
+<p>L'interface OPT2 a été activée et renommée <code>VALORELEC</code>.</p>
+<p>Elle utilise une adresse IPv4 statique. Aucune passerelle amont n'a été configurée sur cette interface.</p>
+<p>Les interfaces LAN et OPT1 ont été préservées.</p>
+<h5>4.4 Configuration du relais DHCP</h5>
+<p>Le service DHCRelay d'OPNsense a été utilisé pour transmettre les demandes DHCP du réseau ValorElec au serveur Windows Server 2025.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interface</td>
+<td>VALORELEC / OPT2</td>
+</tr>
+<tr>
+<td>Serveur DHCP de destination</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Destination configurée</td>
+<td>DHCP-SRV-DC01</td>
+</tr>
+<tr>
+<td>État du relais</td>
+<td>Actif</td>
+</tr>
+</tbody>
+</table>
+<h5>4.5 Création de l'étendue DHCP sur Windows Server</h5>
+<p>Une nouvelle étendue DHCP a été créée sur <code>SRV-DC01</code>, serveur Windows Server 2025.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom de l'étendue</td>
+<td>LAN-ValorElec</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>172.17.101.0/24</td>
+</tr>
+<tr>
+<td>Plage de distribution</td>
+<td>172.17.101.100 à 172.17.101.199</td>
+</tr>
+<tr>
+<td>Masque</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>172.17.101.254</td>
+</tr>
+<tr>
+<td>Serveur DNS</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Domaine DNS</td>
+<td>tierslieux86.fr</td>
+</tr>
+<tr>
+<td>État</td>
+<td>Activée</td>
+</tr>
+</tbody>
+</table>
+<h5>4.6 Création de la VM cliente ValorElec</h5>
+<p>Une nouvelle machine virtuelle Windows 11 Pro a été créée.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom de la VM</td>
+<td>PC-VALORELEC-01</td>
+</tr>
+<tr>
+<td>Hyperviseur</td>
+<td>Hyper-V</td>
+</tr>
+<tr>
+<td>Système</td>
+<td>Windows 11 Pro</td>
+</tr>
+<tr>
+<td>Commutateur virtuel</td>
+<td>SW-VALORELEC</td>
+</tr>
+<tr>
+<td>Configuration IP</td>
+<td>DHCP</td>
+</tr>
+<tr>
+<td>Domaine AD</td>
+<td>tierslieux86.fr</td>
+</tr>
+</tbody>
+</table>
+<p>Après installation de Windows 11, la commande <code>ipconfig /all</code> a confirmé l'attribution automatique des paramètres suivants :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur obtenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adresse IPv4</td>
+<td>172.17.101.101</td>
+</tr>
+<tr>
+<td>Masque</td>
+<td>255.255.255.0</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>172.17.101.254</td>
+</tr>
+<tr>
+<td>Serveur DHCP</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Serveur DNS</td>
+<td>10.2.0.1</td>
+</tr>
+</tbody>
+</table>
+<p>Le fonctionnement du serveur DHCP Windows et du relais DHCP OPNsense a ainsi été validé.</p>
+<h5>4.7 Configuration du pare-feu OPNsense</h5>
+<p>Afin de permettre à ValorElec d'utiliser les services mutualisés sans accéder librement aux autres réseaux internes, des règles de filtrage ont été créées sur l'interface <code>VALORELEC</code>.</p>
+<p>Toutes les règles ci-dessous sont :</p>
+<ul>
+<li>activées ;</li>
+<li>configurées en action <code>Pass</code> ;</li>
+<li>appliquées en direction entrante (<code>In</code>) ;</li>
+<li>configurées en IPv4.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Protocole</th>
+<th>Source</th>
+<th>Destination</th>
+<th>Port destination</th>
+<th>Objectif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICMP</td>
+<td>ICMP Echo Request</td>
+<td>172.17.101.0/24</td>
+<td>172.17.101.254</td>
+<td>Sans objet</td>
+<td>Tester la passerelle</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>TCP/UDP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>53</td>
+<td>Résolution DNS</td>
+</tr>
+<tr>
+<td>Kerberos</td>
+<td>TCP/UDP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>88</td>
+<td>Authentification AD</td>
+</tr>
+<tr>
+<td>SMB</td>
+<td>TCP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>445</td>
+<td>Accès SMB</td>
+</tr>
+<tr>
+<td>LDAP</td>
+<td>TCP/UDP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>389</td>
+<td>Services d'annuaire</td>
+</tr>
+<tr>
+<td>RPC</td>
+<td>TCP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>135</td>
+<td>Services RPC</td>
+</tr>
+<tr>
+<td>RPC dynamique</td>
+<td>TCP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>49152-65535</td>
+<td>Communications RPC dynamiques</td>
+</tr>
+<tr>
+<td>Kerberos Password</td>
+<td>TCP/UDP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>464</td>
+<td>Changement de mot de passe</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>UDP</td>
+<td>172.17.101.0/24</td>
+<td>10.2.0.1</td>
+<td>123</td>
+<td>Synchronisation horaire</td>
+</tr>
+</tbody>
+</table>
+<p>Les ports source sont laissés sur <code>any</code>.</p>
+<p>Les règles ont été créées en reprenant la configuration des services Active Directory déjà utilisée pour le réseau Bureaux, puis en adaptant l'interface et la source à VALORELEC.</p>
+<p>Les règles d'origine du réseau Bureaux n'ont pas été modifiées.</p>
+<p>En l'absence d'une règle autorisant d'autres flux, le filtrage par défaut d'OPNsense bloque les communications non autorisées sur cette interface.</p>
+<h5>4.8 Tests de fonctionnement</h5>
+<p>Les tests suivants ont été réalisés depuis <code>PC-VALORELEC-01</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat observé</th>
+<th>Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attribution DHCP</td>
+<td>Adresse 172.17.101.101 obtenue</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Ping 172.17.101.254</td>
+<td>Réponses reçues après création de la règle ICMP</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Résolution DNS tierslieux86.fr</td>
+<td>Adresse 10.2.0.1 retournée</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Jonction au domaine tierslieux86.fr</td>
+<td>Ordinateur intégré à Active Directory</td>
+<td>Réussi</td>
+</tr>
+<tr>
+<td>Ping 192.168.2.254</td>
+<td>Aucune réponse</td>
+<td>Conforme au filtrage attendu</td>
+</tr>
+<tr>
+<td>Ping 10.2.0.1</td>
+<td>Aucune réponse</td>
+<td>ICMP non autorisé par les règles créées</td>
+</tr>
+<tr>
+<td>Connexion TCP vers 10.2.0.1:445</td>
+<td>TcpTestSucceeded : True</td>
+<td>Réussi</td>
+</tr>
+</tbody>
+</table>
+<p>La commande PowerShell utilisée pour vérifier l'accès SMB était :</p>
+<pre><code class="language-powershell">Test-NetConnection 10.2.0.1 -Port 445
+</code></pre>
+<p>La résolution DNS et la jonction au domaine ont confirmé la disponibilité des services Active Directory nécessaires à ces opérations.</p>
+<h5>4.9 Bilan de l'adaptation Hyper-V</h5>
+<p>L'infrastructure virtuelle TiersLieux86 a été étendue pour accueillir ValorElec.</p>
+<p>Le nouveau réseau dispose :</p>
+<ul>
+<li>d'un commutateur virtuel dédié ;</li>
+<li>d'une interface OPNsense dédiée ;</li>
+<li>d'un service DHCP assuré par Windows Server ;</li>
+<li>de règles de filtrage autorisant les services mutualisés nécessaires ;</li>
+<li>d'une machine virtuelle Windows 11 intégrée au domaine.</li>
+</ul>
+<p>Les tests DHCP, DNS, SMB et de jonction au domaine ont été réalisés avec succès.</p>
+<h4>5. Organisation Active Directory ValorElec</h4>
+<h5>5.1 Objectif</h5>
+<p>Intégration des collaborateurs de ValorElec au domaine Active Directory de TiersLieux86.</p>
+<p>L'organisation comprend :</p>
+<ul>
+<li>10 collaborateurs Recherche et Développement ;</li>
+<li>1 collaborateur Commercial ;</li>
+<li>8 collaborateurs Direction.</li>
+</ul>
+<p>Soit 19 comptes utilisateurs à créer.</p>
+<p>L'objectif est de proposer une organisation structurée et d'automatiser son déploiement avec PowerShell.</p>
+<h5>5.2 Organisation des unités d'organisation</h5>
+<p>Une OU principale nommée <code>OU_ValorElec</code> a été créée à la racine du domaine <code>tierslieux86.fr</code>.</p>
+<p>Quatre sous-OU ont ensuite été créées automatiquement par script PowerShell.</p>
+<pre><code class="language-text">tierslieux86.fr
+└── OU_ValorElec
+    ├── OU_RD
+    ├── OU_Commercial
+    ├── OU_Direction
+    └── OU_Groupes
+</code></pre>
+<p>Cette organisation permet de séparer les comptes utilisateurs par service et de centraliser les groupes de sécurité.</p>
+<p>L'arborescence ci-dessous confirme la création de l'OU <code>OU_ValorElec</code> et de ses sous-unités d'organisation dans Active Directory.</p>
+<p><img src="images/annuaire-valorelec.png" alt="Arborescence Active Directory de ValorElec" /></p>
+<h5>5.3 Groupes de sécurité</h5>
+<p>Trois groupes de sécurité Active Directory ont été créés.</p>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Service</th>
+<th style="text-align:right">Membres attendus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GG_ValorElec_RD</td>
+<td>Recherche et Développement</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>GG_ValorElec_Commercial</td>
+<td>Commercial</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>GG_ValorElec_Direction</td>
+<td>Direction</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table>
+<p>Ces groupes permettent de regrouper les utilisateurs par service.</p>
+<h5>5.4 Comptes utilisateurs</h5>
+<p>Le script PowerShell a créé 19 comptes utilisateurs fictifs.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Identifiants</th>
+<th style="text-align:right">Nombre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recherche et Développement</td>
+<td>ve.rd01 à ve.rd10</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>Commercial</td>
+<td>ve.com01</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>ve.dir01 à ve.dir08</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td style="text-align:right"><strong>19</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Chaque compte a été affecté au groupe de sécurité correspondant à son service.</p>
+<p>Un mot de passe temporaire commun a été défini pour faciliter la connexion lors de ma présentation, avec changement obligatoire à la première connexion.</p>
+<h5>5.5 Automatisation PowerShell</h5>
+<p>Un script nommé <code>script_principal.ps1</code> a été utilisé pour automatiser le déploiement Active Directory de ValorElec.</p>
+<p>Le script réalise les opérations suivantes :</p>
+<ol>
+<li>Chargement du module ActiveDirectory.</li>
+<li>Vérification de l'existence de l'OU principale.</li>
+<li>Création des sous-OU manquantes.</li>
+<li>Création des groupes de sécurité.</li>
+<li>Création des 19 comptes utilisateurs fictifs.</li>
+<li>Affectation des comptes dans leurs groupes.</li>
+<li>Génération d'un document Word contenant les identifiants.</li>
+<li>Vérification des objets créés.</li>
+</ol>
+<p>Le script vérifie l'existence des objets avant création afin de limiter les doublons lors d'une nouvelle exécution.</p>
+<p>Il ne supprime aucun objet Active Directory existant.</p>
+<h5>5.6 Génération du document Word</h5>
+<p>Un document Word a été généré automatiquement par PowerShell.</p>
+<p>Nom du fichier :</p>
+<p><code>ValorElec-Identifiants-CONFIDENTIEL.docx</code></p>
+<p>Ce document est destiné à regrouper les identifiants des collaborateurs fictifs et les informations nécessaires à leur première connexion.</p>
+<p>Il constitue un livrable distinct de la documentation technique.</p>
+<h5>5.7 Résultat de l'exécution</h5>
+<p>Le script PowerShell a été exécuté sur <code>SRV-DC01</code>.</p>
+<p>Les messages affichés ont confirmé :</p>
+<ul>
+<li>la création des 4 sous-OU ;</li>
+<li>la création des 3 groupes de sécurité ;</li>
+<li>la création des 19 utilisateurs ;</li>
+<li>l'affectation de chaque utilisateur à son groupe ;</li>
+<li>la génération du document Word.</li>
+</ul>
+<p>Le script s'est terminé avec le message :</p>
+<p><code>Déploiement terminé. Vérifiez les OU, les groupes et les 19 comptes dans AD.</code></p>
+<h5>5.8 Validation de l'authentification Active Directory</h5>
+<p>Un test d'authentification a été réalisé depuis la machine virtuelle <code>PC-VALORELEC-01</code>, intégrée au domaine <code>tierslieux86.fr</code>.</p>
+<p>Le compte <code>ve.rd01</code>, créé par le script PowerShell, a été utilisé pour vérifier l'ouverture d'une session Windows.</p>
+<p><strong>Résultats :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Présence du compte ve.rd01 dans Active Directory</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Connexion au domaine depuis PC-VALORELEC-01</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Authentification avec le compte ve.rd01</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Ouverture d'une session Windows</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Changement obligatoire du mot de passe</td>
+<td>validé</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4>6. Synthèse des tests de validation</h4>
+<p>Cette section récapitule les vérifications effectuées durant la Mission 1.</p>
+<table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Vérification</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Packet Tracer</td>
+<td>Création du VLAN 101</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Packet Tracer</td>
+<td>Attribution DHCP ValorElec</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Packet Tracer</td>
+<td>Routage vers le serveur mutualisé</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Packet Tracer</td>
+<td>ACL d'isolation ValorElec</td>
+<td>Validé pour les flux testés</td>
+</tr>
+<tr>
+<td>Packet Tracer</td>
+<td>Isolation du Wi-Fi visiteurs</td>
+<td>Validé pour les flux testés</td>
+</tr>
+<tr>
+<td>Hyper-V</td>
+<td>Création du commutateur SW-VALORELEC</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>OPNsense</td>
+<td>Configuration de OPT2 / VALORELEC</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>OPNsense</td>
+<td>Configuration du relais DHCP</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Windows Server</td>
+<td>Création de l'étendue DHCP ValorElec</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Windows 11</td>
+<td>Attribution automatique de l'adresse IPv4</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Résolution du domaine tierslieux86.fr</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Pare-feu</td>
+<td>Accès TCP 445 au serveur 10.2.0.1</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Pare-feu</td>
+<td>Blocage ICMP vers le réseau Bureaux</td>
+<td>Conforme au résultat attendu</td>
+</tr>
+<tr>
+<td>Active Directory</td>
+<td>Jonction de PC-VALORELEC-01 au domaine</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>PowerShell</td>
+<td>Création automatisée des OU</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>PowerShell</td>
+<td>Création des 3 groupes de sécurité</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>PowerShell</td>
+<td>Création des 19 utilisateurs</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>PowerShell</td>
+<td>Affectation des utilisateurs aux groupes</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>PowerShell</td>
+<td>Génération du document Word</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Active Directory</td>
+<td>Authentification de ve.rd01</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Active Directory</td>
+<td>Changement de mot de passe à la première connexion</td>
+<td>Validé</td>
+</tr>
+</tbody>
+</table>
+<p>Les tests réalisés confirment le fonctionnement des principaux services nécessaires à l'intégration de ValorElec.</p>
+<hr />
+<h4>7. Livrables de la Mission 1</h4>
+<p>Les livrables suivants ont été produits dans le cadre de la mission.</p>
+<table>
+<thead>
+<tr>
+<th>Livrable</th>
+<th>Description</th>
+<th>État</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maquette Cisco Packet Tracer</td>
+<td>Réseau ValorElec et ACL</td>
+<td>Réalisé</td>
+</tr>
+<tr>
+<td>Infrastructure Hyper-V</td>
+<td>Réseau privé SW-VALORELEC et VM cliente</td>
+<td>Réalisé</td>
+</tr>
+<tr>
+<td>Configuration OPNsense</td>
+<td>Interface OPT2, relais DHCP et règles de pare-feu</td>
+<td>Réalisé</td>
+</tr>
+<tr>
+<td>Configuration DHCP</td>
+<td>Étendue LAN-ValorElec sur SRV-DC01</td>
+<td>Réalisé</td>
+</tr>
+<tr>
+<td>Organisation Active Directory</td>
+<td>OU, groupes et utilisateurs ValorElec</td>
+<td>Réalisé</td>
+</tr>
+<tr>
+<td>Script PowerShell</td>
+<td>Automatisation du déploiement Active Directory</td>
+<td>Exécuté avec succès</td>
+</tr>
+<tr>
+<td>Document Word</td>
+<td>Identifiants des collaborateurs fictifs</td>
+<td>Généré</td>
+</tr>
+<tr>
+<td>Documentation Markdown</td>
+<td>Configurations, tests et bilan</td>
+<td>Rédigé</td>
+</tr>
+</tbody>
+</table>
+<h4>8. Bilan</h4>
+<p>La Mission 1 de l'Atelier 2 avait pour objectif de préparer l'infrastructure informatique du site de Chasseneuil à l'arrivée de l'entreprise ValorElec.</p>
+<p>Les travaux réalisés ont permis :</p>
+<ul>
+<li>De créer un réseau dédié à ValorElec dans Cisco Packet Tracer.</li>
+<li>De mettre en place des règles de filtrage réseau.</li>
+<li>D'adapter l'infrastructure virtuelle Hyper-V.</li>
+<li>De configurer une nouvelle interface réseau dans OPNsense.</li>
+<li>De fournir un service DHCP au réseau ValorElec.</li>
+<li>D'autoriser les communications nécessaires avec les services mutualisés.</li>
+<li>D'intégrer un poste Windows 11 au domaine Active Directory.</li>
+<li>D'organiser les comptes ValorElec en unités d'organisation et groupes de sécurité.</li>
+<li>D'automatiser la création de 19 utilisateurs avec PowerShell.</li>
+<li>De générer un document Word contenant leurs informations de connexion.</li>
+</ul>
+<p>Les tests de connectivité, de résolution DNS, d'authentification au domaine et d'automatisation ont donné les résultats attendus sur les fonctionnalités vérifiées.</p>
+<h5>Conclusion</h5>
+<p>L'intégration de ValorElec au système d'information de TiersLieux86 a été réalisée dans l'environnement de formation.</p>
+<p>La maquette réseau et l'infrastructure virtuelle permettent de démontrer l'ajout d'une entreprise résidente, l'utilisation de services mutualisés et la gestion centralisée des utilisateurs.</p>
+<p><a id="atelier-2-mission-2"></a></p>
+<h3>Mission 2 – Serveur de fichiers iSCSI et étude DFS</h3>
+<h4>1. Présentation de la mission</h4>
+<h5>1.1 Contexte</h5>
+<p>Dans le cadre du projet TiersLieux86, le client ValorElec souhaite disposer d'un espace de stockage centralisé pour ses documents professionnels.</p>
+<p>L'entreprise est composée de trois services :</p>
+<ul>
+<li>Recherche et développement ;</li>
+<li>Commercial ;</li>
+<li>Direction.</li>
+</ul>
+<p>Chaque service doit pouvoir stocker et modifier ses fichiers tout en empêchant les utilisateurs des autres services d'y accéder.</p>
+<p>La solution doit s'intégrer à l'infrastructure Active Directory existante.</p>
+<h5>1.2 Objectifs</h5>
+<p>La mission comporte deux tâches :</p>
+<p><strong>Tâche 1 — Mise en place d'un serveur de fichiers iSCSI</strong></p>
+<p>Déployer un serveur de fichiers utilisant un stockage iSCSI, avec des partages SMB et des autorisations adaptées aux différents services de ValorElec.</p>
+<p><strong>Tâche 2 — Étude DFS</strong></p>
+<p>Étudier les avantages et les inconvénients de l'implémentation d'une racine DFS dédiée au client ValorElec.</p>
+<h5>1.3 Environnement technique</h5>
+<p>L'infrastructure est virtualisée avec Microsoft Hyper-V.</p>
+<table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Système d'exploitation</th>
+<th>Adresse IPv4</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FW-CHASSENEUIL</td>
+<td>OPNsense</td>
+<td>10.2.0.254 / 172.17.101.254</td>
+<td>Routage et pare-feu</td>
+</tr>
+<tr>
+<td>SRV-DC01</td>
+<td>Windows Server 2025</td>
+<td>10.2.0.1</td>
+<td>Active Directory, DNS et DHCP</td>
+</tr>
+<tr>
+<td>SRV-TRUENAS01</td>
+<td>TrueNAS SCALE Community 25.10.8</td>
+<td>10.2.0.3</td>
+<td>Stockage iSCSI</td>
+</tr>
+<tr>
+<td>SRV-FICHIERS-01</td>
+<td>Windows Server 2025</td>
+<td>10.2.0.4</td>
+<td>Serveur de fichiers SMB</td>
+</tr>
+<tr>
+<td>PC-VALORELEC-01</td>
+<td>Windows 11</td>
+<td>172.17.101.101</td>
+<td>Poste client de test</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Domaine Active Directory :</strong> <code>tierslieux86.fr</code></p>
+<h5>1.4 Architecture réseau</h5>
+<p>Deux réseaux sont utilisés pour cette mission :</p>
+<table>
+<thead>
+<tr>
+<th>Réseau</th>
+<th>Adresse</th>
+<th>Passerelle</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SERVEURS</td>
+<td>10.2.0.0/24</td>
+<td>10.2.0.254</td>
+<td>Serveurs de l'infrastructure</td>
+</tr>
+<tr>
+<td>VALORELEC</td>
+<td>172.17.101.0/24</td>
+<td>172.17.101.254</td>
+<td>Postes clients ValorElec</td>
+</tr>
+</tbody>
+</table>
+<p>Les communications entre les réseaux sont contrôlées par OPNsense.</p>
+<p>Architecture logique :</p>
+<pre><code class="language-text">                     HYPER-V
+                        |
+                 FW-CHASSENEUIL
+                    OPNsense
+                        |
+           +------------+-------------+
+           |                          |
+     Réseau SERVEURS            Réseau VALORELEC
+      10.2.0.0/24               172.17.101.0/24
+           |                          |
+     +-----+------+             PC-VALORELEC-01
+     |     |      |             172.17.101.101
+     |     |      |
+   SRV-  SRV-   SRV-
+   DC01  TRUENAS01 FICHIERS-01
+   .1    .3       .4
+          |        |
+          +--iSCSI-+
+                   |
+              Partage SMB
+              \\SRV-FICHIERS-01\valorelec
+</code></pre>
+<p>Le serveur TrueNAS fournit un disque iSCSI au serveur Windows.</p>
+<p>Le serveur Windows utilise ce disque pour héberger les fichiers, puis les partage aux utilisateurs via SMB.</p>
+<hr />
+<h4>2. Déploiement du serveur TrueNAS</h4>
+<h5>2.1 Création de la machine virtuelle</h5>
+<p>Une machine virtuelle nommée <code>SRV-TRUENAS01</code> a été créée sous Hyper-V.</p>
+<p>Configuration :</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>SRV-TRUENAS01</td>
+</tr>
+<tr>
+<td>Hyperviseur</td>
+<td>Hyper-V</td>
+</tr>
+<tr>
+<td>Génération</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Mémoire RAM</td>
+<td>8 Go</td>
+</tr>
+<tr>
+<td>Disque système</td>
+<td>32 Go</td>
+</tr>
+<tr>
+<td>Disque de données</td>
+<td>20 Go</td>
+</tr>
+<tr>
+<td>Système</td>
+<td>TrueNAS SCALE Community 25.10.8</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>SW-SERVEURS</td>
+</tr>
+<tr>
+<td>Adresse IPv4</td>
+<td>10.2.0.3/24</td>
+</tr>
+</tbody>
+</table>
+<h5>2.2 Configuration réseau</h5>
+<p>Une adresse IPv4 statique a été configurée sur l'interface <code>eth0</code> :</p>
+<pre><code class="language-text">Adresse IPv4 : 10.2.0.3
+Masque       : 255.255.255.0
+Passerelle   : 10.2.0.254
+</code></pre>
+<p>L'interface d'administration Web est accessible depuis :</p>
+<pre><code class="language-text">http://10.2.0.3
+</code></pre>
+<h5>2.3 Création du pool ZFS</h5>
+<p>Un disque virtuel de 20 Go a été ajouté à la machine virtuelle.</p>
+<p>Un pool ZFS nommé <code>POOL_VALORELEC</code> a ensuite été créé.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pool</td>
+<td>POOL_VALORELEC</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>Stripe</td>
+</tr>
+<tr>
+<td>Nombre de disques</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Capacité du disque virtuel</td>
+<td>20 Go</td>
+</tr>
+</tbody>
+</table>
+<h5>2.4 Création du volume ZFS</h5>
+<p>Un volume de type Zvol a été créé pour le stockage iSCSI.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>ZVOL_VALORELEC</td>
+</tr>
+<tr>
+<td>Pool</td>
+<td>POOL_VALORELEC</td>
+</tr>
+<tr>
+<td>Taille</td>
+<td>10 GiB</td>
+</tr>
+<tr>
+<td>Provisionnement</td>
+<td>Thick</td>
+</tr>
+<tr>
+<td>Compression</td>
+<td>LZ4</td>
+</tr>
+<tr>
+<td>Taille des blocs</td>
+<td>16 KiB</td>
+</tr>
+<tr>
+<td>Chiffrement</td>
+<td>Désactivé</td>
+</tr>
+</tbody>
+</table>
+<p>Le Zvol sera présenté au serveur Windows comme un disque de stockage.</p>
+<hr />
+<h4>3. Configuration iSCSI sur TrueNAS</h4>
+<h5>3.1 Principe</h5>
+<p>iSCSI permet de transporter des commandes de stockage SCSI sur un réseau IP.</p>
+<p>Dans notre infrastructure :</p>
+<ul>
+<li>TrueNAS joue le rôle de <strong>cible iSCSI (Target)</strong> ;</li>
+<li>Windows Server joue le rôle d'<strong>initiateur iSCSI (Initiator)</strong>.</li>
+</ul>
+<p>Le disque est présenté au serveur Windows comme un disque local, bien que les données soient stockées sur TrueNAS.</p>
+<h5>3.2 Création de la cible iSCSI</h5>
+<p>La configuration iSCSI a été réalisée depuis l'interface Web de TrueNAS.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom de la cible</td>
+<td>ext-valorelec</td>
+</tr>
+<tr>
+<td>IQN</td>
+<td>iqn.2005-10.org.freenas.ctl:ext-valorelec</td>
+</tr>
+<tr>
+<td>Extent</td>
+<td>ext-valorelec</td>
+</tr>
+<tr>
+<td>Stockage utilisé</td>
+<td>ZVOL_VALORELEC</td>
+</tr>
+<tr>
+<td>Adresse du portail</td>
+<td>10.2.0.3</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>TCP 3260</td>
+</tr>
+<tr>
+<td>Plateforme de partage</td>
+<td>Modern OS</td>
+</tr>
+</tbody>
+</table>
+<p>Le service iSCSI a été activé avec démarrage automatique.</p>
+<h5>3.3 Sécurité iSCSI</h5>
+<p>La configuration du laboratoire repose sur un réseau de serveurs dédié.</p>
+<p>Aucune authentification CHAP n'a été configurée lors de la mise en place initiale.</p>
+<p>Pour une utilisation en production, il serait recommandé de :</p>
+<ul>
+<li>Restreindre les initiateurs autorisés ;</li>
+<li>Mettre en place une authentification CHAP lorsque cela est approprié ;</li>
+<li>Isoler les communications iSCSI ;</li>
+<li>Contrôler les accès réseau au port TCP 3260 ;</li>
+<li>Prévoir une supervision et une politique de sauvegarde.</li>
+</ul>
+<hr />
+<h4>4. Déploiement du serveur de fichiers Windows</h4>
+<h5>4.1 Création de la machine virtuelle</h5>
+<p>Une deuxième machine virtuelle a été créée sous Hyper-V.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>SRV-FICHIERS-01</td>
+</tr>
+<tr>
+<td>Système</td>
+<td>Windows Server 2025</td>
+</tr>
+<tr>
+<td>Adresse IPv4</td>
+<td>10.2.0.4/24</td>
+</tr>
+<tr>
+<td>Passerelle</td>
+<td>10.2.0.254</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>10.2.0.1</td>
+</tr>
+<tr>
+<td>Domaine</td>
+<td>tierslieux86.fr</td>
+</tr>
+<tr>
+<td>Réseau Hyper-V</td>
+<td>SW-SERVEURS</td>
+</tr>
+</tbody>
+</table>
+<p>Le serveur a été intégré au domaine Active Directory <code>tierslieux86.fr</code>.</p>
+<h5>4.2 Connexion au stockage iSCSI</h5>
+<p>Depuis Windows Server, l'outil <strong>Initiateur iSCSI</strong> a été ouvert.</p>
+<p>La cible TrueNAS a été recherchée à l'adresse :</p>
+<pre><code class="language-text">10.2.0.3
+</code></pre>
+<p>La cible suivante a été détectée :</p>
+<pre><code class="language-text">iqn.2005-10.org.freenas.ctl:ext-valorelec
+</code></pre>
+<p>Une connexion iSCSI a ensuite été établie.</p>
+<p><strong>Résultat :</strong> la cible apparaît avec l'état <code>Connecté</code>.</p>
+<h5>4.3 Initialisation du disque</h5>
+<p>Depuis l'outil <strong>Gestion des disques</strong> de Windows Server :</p>
+<ol>
+<li>Le disque iSCSI a été détecté.</li>
+<li>Le disque a été initialisé au format GPT.</li>
+<li>Un volume NTFS a été créé.</li>
+<li>Une lettre de lecteur lui a été attribuée.</li>
+</ol>
+<p>Configuration obtenue :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disque</td>
+<td>Disque 1</td>
+</tr>
+<tr>
+<td>Capacité</td>
+<td>Environ 9,98 Go</td>
+</tr>
+<tr>
+<td>Table de partition</td>
+<td>GPT</td>
+</tr>
+<tr>
+<td>Système de fichiers</td>
+<td>NTFS</td>
+</tr>
+<tr>
+<td>Lettre</td>
+<td>E:</td>
+</tr>
+<tr>
+<td>Nom du volume</td>
+<td>DATA_VALORELEC</td>
+</tr>
+</tbody>
+</table>
+<p>Le stockage est désormais utilisable par Windows Server.</p>
+<hr />
+<h4>5. Configuration du serveur de fichiers SMB</h4>
+<h5>5.1 Installation du rôle</h5>
+<p>Le rôle <strong>Serveur de fichiers</strong> a été installé depuis le Gestionnaire de serveur Windows.</p>
+<p>Ce rôle permet de proposer des partages de fichiers SMB aux utilisateurs du domaine.</p>
+<h5>5.2 Création du dossier principal</h5>
+<p>Le dossier suivant a été créé sur le disque iSCSI :</p>
+<pre><code class="language-text">E:\ValorElec
+</code></pre>
+<p>Trois sous-dossiers ont été créés :</p>
+<pre><code class="language-text">E:\ValorElec
+│
+├── Recherche
+│
+├── Commercial
+│
+└── Direction
+</code></pre>
+<p>Chaque sous-dossier correspond à un service de ValorElec.</p>
+<h5>5.3 Création du partage SMB</h5>
+<p>Un partage SMB a été créé depuis le Gestionnaire de serveur.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom du partage</td>
+<td>valorelec</td>
+</tr>
+<tr>
+<td>Chemin local</td>
+<td>E:\ValorElec</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>SMB</td>
+</tr>
+<tr>
+<td>Port réseau</td>
+<td>TCP 445</td>
+</tr>
+</tbody>
+</table>
+<p>Chemin d'accès réseau :</p>
+<pre><code class="language-text">\\SRV-FICHIERS-01\valorelec
+</code></pre>
+<p>Les autorisations NTFS complètent les autorisations du partage SMB.</p>
+<p><strong>Principe :</strong> les permissions effectives lors d'un accès réseau sont limitées par les permissions du partage et par les permissions NTFS.</p>
+<h5>5.4 Gestion des autorisations</h5>
+<p>La gestion des droits repose sur le principe <strong>AGDLP</strong> :</p>
+<pre><code class="language-text">A : Accounts (comptes utilisateurs)
+G : Global Groups (groupes globaux)
+DL : Domain Local Groups (groupes locaux de domaine)
+P : Permissions (autorisations)
+</code></pre>
+<p>Organisation retenue :</p>
+<pre><code class="language-text">Utilisateur AD
+      |
+      v
+Groupe global (GG)
+      |
+      v
+Groupe local de domaine (DL)
+      |
+      v
+Permission NTFS
+</code></pre>
+<p>Cette organisation permet de gérer les droits par groupes plutôt que de multiplier les autorisations individuelles.</p>
+<h5>5.5 Groupes Active Directory</h5>
+<p>Les groupes globaux existants sont :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe global</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GG_ValorElec_RD</td>
+<td>Recherche et développement</td>
+</tr>
+<tr>
+<td>GG_ValorElec_Commercial</td>
+<td>Commercial</td>
+</tr>
+<tr>
+<td>GG_ValorElec_Direction</td>
+<td>Direction</td>
+</tr>
+</tbody>
+</table>
+<p>Les groupes locaux de domaine utilisés sont :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe local de domaine</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DL_ValorElec_Commun</td>
+<td>Lecture du dossier principal</td>
+</tr>
+<tr>
+<td>DL_ValorElec_RD_M</td>
+<td>Modification du dossier Recherche</td>
+</tr>
+<tr>
+<td>DL_ValorElec_Commercial_M</td>
+<td>Modification du dossier Commercial</td>
+</tr>
+<tr>
+<td>DL_ValorElec_Direction_M</td>
+<td>Modification du dossier Direction</td>
+</tr>
+<tr>
+<td>DL_ValorElec_Admin_F</td>
+<td>Administration du stockage ValorElec</td>
+</tr>
+</tbody>
+</table>
+<p>Les groupes globaux des trois services sont membres du groupe <code>DL_ValorElec_Commun</code>.</p>
+<p>Chaque groupe global de service est également membre du groupe local de domaine correspondant à son dossier.</p>
+<p>L'administration est réalisée par des groupes de sécurité, sans attribuer de permissions NTFS individuelles aux administrateurs.</p>
+<h5>5.6 Autorisations NTFS du dossier principal</h5>
+<p>Sur <code>E:\ValorElec</code>, les permissions suivantes ont été configurées :</p>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Permission</th>
+<th>Application</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SYSTEM</td>
+<td>Contrôle total</td>
+<td>Dossier, sous-dossiers et fichiers</td>
+</tr>
+<tr>
+<td>Administrateurs</td>
+<td>Contrôle total</td>
+<td>Dossier, sous-dossiers et fichiers</td>
+</tr>
+<tr>
+<td>DL_ValorElec_Admin_F</td>
+<td>Contrôle total</td>
+<td>Dossier, sous-dossiers et fichiers</td>
+</tr>
+<tr>
+<td>DL_ValorElec_Commun</td>
+<td>Lecture et exécution</td>
+<td>Ce dossier seulement</td>
+</tr>
+</tbody>
+</table>
+<p>L'objectif est de permettre aux utilisateurs de parcourir le dossier principal, sans pouvoir y modifier directement des fichiers.</p>
+<h5>5.7 Autorisations NTFS des services</h5>
+<table>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Groupe</th>
+<th>Permission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recherche</td>
+<td>DL_ValorElec_RD_M</td>
+<td>Modification</td>
+</tr>
+<tr>
+<td>Commercial</td>
+<td>DL_ValorElec_Commercial_M</td>
+<td>Modification</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>DL_ValorElec_Direction_M</td>
+<td>Modification</td>
+</tr>
+</tbody>
+</table>
+<p>Les groupes d'administration et <code>SYSTEM</code> conservent leurs droits sur les sous-dossiers.</p>
+<p>Les utilisateurs ne doivent pouvoir modifier que les fichiers appartenant à leur service.</p>
+<h5>5.8 Principe de moindre privilège</h5>
+<p>La configuration respecte le principe du moindre privilège :</p>
+<ul>
+<li>Les droits sont accordés aux groupes AD appropriés ;</li>
+<li>Chaque service dispose d'un espace dédié ;</li>
+<li>Les utilisateurs ne reçoivent pas de droits administratifs ;</li>
+<li>Les administrateurs sont gérés par groupes ;</li>
+<li>Les accès aux dossiers des autres services sont refusés.</li>
+</ul>
+<hr />
+<h4>6. Configuration du pare-feu</h4>
+<h5>6.1 Routage entre les réseaux</h5>
+<p>Les utilisateurs ValorElec sont situés sur le réseau :</p>
+<pre><code class="language-text">172.17.101.0/24
+</code></pre>
+<p>Le serveur de fichiers est situé sur le réseau :</p>
+<pre><code class="language-text">10.2.0.0/24
+</code></pre>
+<p>Les communications transitent par le pare-feu OPNsense <code>FW-CHASSENEUIL</code>.</p>
+<h5>6.2 Règle OPNsense pour le partage SMB</h5>
+<p>Une règle a été ajoutée sur l'interface VALORELEC pour permettre l'accès au serveur de fichiers.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Équipement</td>
+<td>FW-CHASSENEUIL</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>VALORELEC</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Autoriser</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Entrante</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>172.17.101.0/24</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>10.2.0.4</td>
+</tr>
+<tr>
+<td>Port de destination</td>
+<td>445</td>
+</tr>
+<tr>
+<td>Objectif</td>
+<td>Autoriser l'accès SMB au serveur de fichiers</td>
+</tr>
+</tbody>
+</table>
+<p>Cette règle autorise les clients du réseau ValorElec à accéder au partage SMB.</p>
+<p>Elle ne donne pas accès à l'ensemble des ports du serveur.</p>
+<h5>6.3 Pare-feu Windows Server</h5>
+<p>Le serveur Windows doit également autoriser les communications SMB entrantes sur le port TCP 445.</p>
+<p>La connectivité SMB a été validée depuis le poste client.</p>
+<p>Les autorisations de partage et les permissions NTFS restent nécessaires pour contrôler l'accès aux fichiers.</p>
+<h5>6.4 Séparation des flux</h5>
+<p>Les flux sont séparés selon leur objectif :</p>
+<table>
+<thead>
+<tr>
+<th>Flux</th>
+<th>Destination</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clients ValorElec → SRV-DC01</td>
+<td>10.2.0.1</td>
+<td>Services Active Directory</td>
+</tr>
+<tr>
+<td>Clients ValorElec → SRV-FICHIERS-01</td>
+<td>10.2.0.4</td>
+<td>Partage SMB</td>
+</tr>
+<tr>
+<td>SRV-FICHIERS-01 → SRV-TRUENAS01</td>
+<td>10.2.0.3</td>
+<td>Stockage iSCSI</td>
+</tr>
+</tbody>
+</table>
+<p>Cette séparation facilite la maintenance et le contrôle des accès réseau.</p>
+<hr />
+<h4>7. Tests de fonctionnement</h4>
+<h5>7.1 Validation du stockage iSCSI</h5>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accès à l'interface Web TrueNAS</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Création du pool ZFS</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Création du Zvol</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Démarrage du service iSCSI</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Découverte de la cible depuis Windows</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Connexion à la cible iSCSI</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Détection du disque dans Windows</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Création du volume NTFS E:</td>
+<td>Validé</td>
+</tr>
+</tbody>
+</table>
+<h5>7.2 Validation du partage SMB</h5>
+<p>Le partage suivant a été utilisé pour les tests :</p>
+<pre><code class="language-text">\\SRV-FICHIERS-01\valorelec
+</code></pre>
+<p>L'accès a été testé depuis <code>PC-VALORELEC-01</code>, à l'aide de comptes Active Directory des différents services.</p>
+<h5>7.3 Tests des autorisations</h5>
+<h6>Service Commercial</h6>
+<p>Compte utilisé : <code>ve.com01</code></p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connexion au partage SMB</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Accès au dossier Commercial</td>
+<td>Autorisé</td>
+</tr>
+<tr>
+<td>Création d'un fichier dans Commercial</td>
+<td>Autorisée</td>
+</tr>
+<tr>
+<td>Suppression d'un fichier dans Commercial</td>
+<td>Autorisée</td>
+</tr>
+<tr>
+<td>Accès au dossier Recherche</td>
+<td>Refusé</td>
+</tr>
+<tr>
+<td>Accès au dossier Direction</td>
+<td>Refusé</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion :</strong> le compte Commercial ne peut modifier que les fichiers de son service.</p>
+<h6>Service Recherche</h6>
+<p>Compte utilisé : <code>ve.rd01</code></p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accès au dossier Recherche</td>
+<td>Autorisé</td>
+</tr>
+<tr>
+<td>Création et suppression de fichiers</td>
+<td>Autorisées</td>
+</tr>
+<tr>
+<td>Accès au dossier Commercial</td>
+<td>Refusé</td>
+</tr>
+<tr>
+<td>Accès au dossier Direction</td>
+<td>Refusé</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion :</strong> le compte Recherche dispose des permissions attendues.</p>
+<h6>Service Direction</h6>
+<p>Compte utilisé : <code>ve.dir01</code></p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accès au dossier Direction</td>
+<td>Autorisé</td>
+</tr>
+<tr>
+<td>Création et suppression de fichiers</td>
+<td>Autorisées</td>
+</tr>
+<tr>
+<td>Accès au dossier Commercial</td>
+<td>Refusé</td>
+</tr>
+<tr>
+<td>Accès au dossier Recherche</td>
+<td>Refusé</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion :</strong> le compte Direction dispose des permissions attendues.</p>
+<h5>7.4 Bilan des tests</h5>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Accès au dossier autorisé</th>
+<th>Modification des fichiers</th>
+<th>Isolation des autres services</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Commercial</td>
+<td>OK</td>
+<td>OK</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>Recherche</td>
+<td>OK</td>
+<td>OK</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>OK</td>
+<td>OK</td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<p>Les tests confirment que :</p>
+<ul>
+<li>Le stockage iSCSI fonctionne ;</li>
+<li>Le serveur Windows accède au disque distant ;</li>
+<li>Le partage SMB est accessible depuis le réseau ValorElec ;</li>
+<li>Les autorisations NTFS sont appliquées correctement ;</li>
+<li>Les trois services sont isolés les uns des autres.</li>
+</ul>
+<hr />
+<h4>8. Étude de l'implémentation d'une racine DFS dédiée à ValorElec</h4>
+<p><strong>Projet :</strong> TiersLieux86 — Atelier 2, Mission 2<br />
+<strong>Client :</strong> ValorElec<br />
+<strong>Nature du livrable :</strong> étude technique (avantages et inconvénients)</p>
+<h5>8.1. Objet et périmètre de l'étude</h5>
+<p>L'objectif est d'examiner ce qu'apporterait un espace de noms DFS propre à ValorElec.</p>
+<p>L'étude porte principalement sur <strong>DFS Namespaces (DFS-N)</strong>, qui fournit la racine DFS. <strong>DFS Replication (DFS-R)</strong> est présenté comme une fonctionnalité complémentaire, distincte de la racine.</p>
+<p>Il s'agit d'une <strong>étude de faisabilité et d'opportunité</strong>, et non d'un compte rendu d'installation.</p>
+<h5>8.2. État de l'infrastructure existante</h5>
+<p>L'environnement repose sur le domaine Active Directory <code>tierslieux86.fr</code> et sur les machines suivantes :</p>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Adresse</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SRV-DC01</code></td>
+<td><code>10.2.0.1</code></td>
+<td>Active Directory et DNS</td>
+</tr>
+<tr>
+<td><code>SRV-TRUENAS01</code></td>
+<td><code>10.2.0.3</code></td>
+<td>Stockage iSCSI</td>
+</tr>
+<tr>
+<td><code>SRV-FICHIERS-01</code></td>
+<td><code>10.2.0.4</code></td>
+<td>Serveur Windows Server 2025, partage SMB</td>
+</tr>
+<tr>
+<td><code>FW-CHASSENEUIL</code></td>
+<td><code>10.2.0.254</code> / <code>172.17.101.254</code></td>
+<td>Routage et filtrage OPNsense</td>
+</tr>
+<tr>
+<td><code>PC-VALORELEC-01</code></td>
+<td><code>172.17.101.101</code></td>
+<td>Poste client de validation</td>
+</tr>
+</tbody>
+</table>
+<p>Le stockage est fourni en iSCSI par TrueNAS au serveur <code>SRV-FICHIERS-01</code>, qui expose le dossier <code>E:\ValorElec</code> sous le partage :</p>
+<pre><code class="language-text">\\SRV-FICHIERS-01\valorelec
+├── Recherche
+├── Commercial
+└── Direction
+</code></pre>
+<p>Les autorisations sont gérées par groupes Active Directory selon la méthode <strong>AGDLP</strong>, avec des droits NTFS différents selon le service. Les accès SMB et l'isolation entre les trois services ont été testés avec succès.</p>
+<p><strong>Constat :</strong> il n'existe actuellement qu'un seul serveur Windows hébergeant le partage ValorElec. Le nom de ce serveur apparaît dans le chemin UNC utilisé pour accéder aux données.</p>
+<h5>8.3. Fonctionnement d'une racine DFS</h5>
+<h6>8.3.1. Définition de DFS-N</h6>
+<p><strong>DFS-N (Distributed File System Namespaces)</strong> est un service de rôle de Windows Server qui présente des partages réseau sous une arborescence logique commune.</p>
+<p>Les dossiers peuvent physiquement se trouver sur un ou plusieurs serveurs, mais les utilisateurs consultent un chemin d'accès uniforme.</p>
+<p>Une racine DFS est le <strong>point d'entrée</strong> de cet espace de noms.</p>
+<p>Deux types d'espaces de noms existent :</p>
+<ul>
+<li><strong>Autonome :</strong> chemin dépendant d'un serveur, par exemple <code>\\SERVEUR\Partages</code> ; il n'est pas intégré comme espace de noms de domaine dans Active Directory.</li>
+<li><strong>Basé sur un domaine :</strong> chemin utilisant le nom du domaine, par exemple <code>\\tierslieux86.fr\ValorElec</code> ; les informations de l'espace de noms sont stockées dans Active Directory.</li>
+</ul>
+<h6>8.3.2. Chemin DFS envisagé</h6>
+<p>L'organisation suivante est une <strong>proposition théorique</strong>, non déployée :</p>
+<pre><code class="language-text">Racine DFS de domaine : \\tierslieux86.fr\ValorElec
+       |
+       +-- Fichiers   (lien DFS)
+              |
+              +--&gt; Cible SMB : \\SRV-FICHIERS-01\valorelec
+                       |
+                       +-- Recherche
+                       +-- Commercial
+                       +-- Direction
+</code></pre>
+<p>L'utilisateur accéderait ainsi au dossier Commercial par :</p>
+<pre><code class="language-text">\\tierslieux86.fr\ValorElec\Fichiers\Commercial
+</code></pre>
+<p>La destination réelle resterait :</p>
+<pre><code class="language-text">\\SRV-FICHIERS-01\valorelec\Commercial
+</code></pre>
+<p>La racine DFS ne remplace pas le partage SMB, le stockage iSCSI ni les permissions NTFS : elle ajoute une <strong>couche logique de présentation des chemins réseau</strong>.</p>
+<h6>8.3.3. Comment le client trouve-t-il le serveur ?</h6>
+<ol>
+<li>L'utilisateur ouvre un chemin situé sous la racine DFS.</li>
+<li>Le poste Windows obtient une <strong>référence DFS</strong> contenant une ou plusieurs destinations réseau configurées.</li>
+<li>Le client sélectionne une destination selon l'ordre des références et les paramètres DFS.</li>
+<li>L'accès aux fichiers s'effectue ensuite directement en <strong>SMB</strong> vers le serveur cible, sous réserve des autorisations de partage et NTFS.</li>
+</ol>
+<p>Si plusieurs destinations sont configurées pour un même lien, DFS-N peut tenir compte des <strong>sites Active Directory</strong>, des coûts de sites et des priorités définies par l'administrateur.</p>
+<p>Il ne s'agit toutefois <strong>pas d'un répartiteur de charge dynamique</strong>.</p>
+<h5>8.4. Avantages d'une racine DFS dédiée</h5>
+<table>
+<thead>
+<tr>
+<th>Avantage</th>
+<th>Intérêt concret pour ValorElec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chemin stable</strong></td>
+<td>L'adresse <code>\\tierslieux86.fr\ValorElec\...</code> peut rester identique même si le partage est déplacé vers un autre serveur.</td>
+</tr>
+<tr>
+<td><strong>Centralisation des accès</strong></td>
+<td>Les partages ValorElec sont regroupés sous une racine logique propre au client.</td>
+</tr>
+<tr>
+<td><strong>Maintenance et migration facilitées</strong></td>
+<td>Lors d'une migration, l'administrateur peut modifier une cible DFS plutôt que de modifier tous les raccourcis et chemins diffusés.</td>
+</tr>
+<tr>
+<td><strong>Intégration au domaine</strong></td>
+<td>Une racine DFS de domaine s'appuie sur l'Active Directory déjà présent.</td>
+</tr>
+<tr>
+<td><strong>Évolution multisite possible</strong></td>
+<td>Plusieurs cibles peuvent être proposées, avec des préférences selon les sites AD, si l'architecture et la cohérence des données le permettent.</td>
+</tr>
+<tr>
+<td><strong>Compatibilité avec les GPO</strong></td>
+<td>Une GPO peut monter un lecteur réseau pointant vers le chemin DFS, sans exposer le nom physique du serveur de fichiers.</td>
+</tr>
+</tbody>
+</table>
+<p>L'intérêt principal est donc <strong>l'indépendance entre le chemin présenté aux utilisateurs et l'emplacement réel du partage</strong>.</p>
+<h5>8.5. Inconvénients, contraintes et risques</h5>
+<table>
+<thead>
+<tr>
+<th>Inconvénient ou limite</th>
+<th>Conséquence pour ValorElec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Complexité supplémentaire</strong></td>
+<td>Il faut administrer et dépanner l'espace de noms DFS en plus du serveur SMB, d'AD et du DNS.</td>
+</tr>
+<tr>
+<td><strong>Dépendance à l'infrastructure de domaine</strong></td>
+<td>Les opérations de découverte et de gestion d'une racine de domaine reposent sur les services AD/DNS ; les pannes peuvent compliquer l'accès.</td>
+</tr>
+<tr>
+<td><strong>Dépannage moins direct</strong></td>
+<td>Le chemin affiché ne révèle pas immédiatement le serveur réellement contacté ; il faut vérifier les références DFS.</td>
+</tr>
+<tr>
+<td><strong>Absence de redondance des données</strong></td>
+<td>Avec une seule cible SMB, DFS-N ne protège pas contre la panne de <code>SRV-FICHIERS-01</code> ou du stockage iSCSI.</td>
+</tr>
+<tr>
+<td><strong>Disponibilité de la racine à prévoir</strong></td>
+<td>Pour rendre la racine elle-même plus disponible, plusieurs serveurs d'espace de noms peuvent être nécessaires.</td>
+</tr>
+<tr>
+<td><strong>Travail initial de migration</strong></td>
+<td>Les lecteurs montés par GPO et les raccourcis existants doivent être adaptés au nouveau chemin DFS au moins une fois.</td>
+</tr>
+<tr>
+<td><strong>Choix d'un serveur spécifique</strong></td>
+<td>Un administrateur souhaitant intervenir sur une machine précise doit utiliser son chemin UNC direct ou une entrée DFS distincte.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Point essentiel :</strong> DFS-N ne duplique pas les données, ne remplace pas les sauvegardes et ne rend pas automatiquement un serveur de fichiers hautement disponible.</p>
+<h5>8.6. Différence entre DFS-N et DFS-R</h5>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>DFS-N</th>
+<th>DFS-R</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fonction principale</td>
+<td>Présenter des chemins réseau logiques</td>
+<td>Répliquer des dossiers entre serveurs Windows</td>
+</tr>
+<tr>
+<td>Fournit une racine DFS</td>
+<td><strong>Oui</strong></td>
+<td><strong>Non</strong></td>
+</tr>
+<tr>
+<td>Copie les fichiers</td>
+<td>Non</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Oriente les clients vers une cible</td>
+<td>Oui, par références DFS</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Fonctionne indépendamment de l'autre</td>
+<td>Oui</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Assure une sauvegarde</td>
+<td>Non</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table>
+<p><strong>DFS-R (DFS Replication)</strong> permet de répliquer automatiquement des dossiers entre plusieurs serveurs Windows.</p>
+<p>Ses limites doivent être prises en compte :</p>
+<ul>
+<li>La réplication n'est <strong>pas instantanée</strong>.</li>
+<li>Les fichiers verrouillés exclusivement ne sont pas répliqués tant que le verrou empêche leur lecture.</li>
+<li>Les suppressions et certaines erreurs peuvent se propager aux autres copies.</li>
+<li>DFS-R ne fournit pas de <strong>verrouillage distribué</strong> entre plusieurs serveurs : des modifications concurrentes sur deux copies peuvent provoquer des conflits.</li>
+<li>Il ne remplace pas une solution de <strong>sauvegarde et de restauration</strong>.</li>
+</ul>
+<p><strong>Dans l'infrastructure actuelle</strong>, DFS-R n'a pas de rôle immédiat : un seul serveur Windows héberge les fichiers.</p>
+<p>Mettre en place DFS-R exigerait au minimum une autre destination de stockage et un serveur Windows supplémentaire, ainsi qu'une étude de la cohérence des fichiers et des sauvegardes.</p>
+<h5>8.7. Cas d'usage multisite : exemple hypothétique</h5>
+<p>Supposons que ValorElec dispose ultérieurement de deux sites : <strong>Site1</strong> et <strong>Site2</strong>, avec un serveur de fichiers par site.</p>
+<p>Si les serveurs hébergent <strong>des copies cohérentes du même dossier Commercial</strong>, un lien DFS-N pourrait présenter les deux cibles :</p>
+<pre><code class="language-text">\\tierslieux86.fr\ValorElec\Commercial
+   |-- \\SRV-FICHIERS01\Commercial  (Site1)
+   +-- \\SRV-FICHIERS02\Commercial  (Site2)
+</code></pre>
+<p>Avec une configuration adaptée des sites AD et des références DFS, le client pourrait privilégier une cible de son site.</p>
+<p><strong>DFS-N ne synchronise cependant pas le contenu des deux dossiers</strong> : la cohérence des copies doit être organisée séparément, éventuellement par DFS-R si les usages s'y prêtent.</p>
+<p>Si les deux serveurs possèdent <strong>des données différentes</strong>, il serait préférable de prévoir des entrées DFS distinctes plutôt que de présenter les deux dossiers comme interchangeables.</p>
+<p>Pour atteindre un serveur précis, l'administrateur conserverait la possibilité d'utiliser son UNC direct.</p>
+<h5>8.8. Conditions à étudier avant une éventuelle implémentation</h5>
+<p>Si une mise en place était décidée dans un projet ultérieur, les points suivants devraient être vérifiés :</p>
+<ol>
+<li><strong>Choix du type de racine :</strong> une racine de domaine <code>\\tierslieux86.fr\ValorElec</code> serait adaptée à l'AD existant.</li>
+<li><strong>Hébergement :</strong> installation du rôle <em>Espaces de noms DFS</em> sur un serveur Windows autorisé à héberger la racine.</li>
+<li><strong>Cibles :</strong> association du lien <code>Fichiers</code> au partage SMB existant <code>\\SRV-FICHIERS-01\valorelec</code>.</li>
+<li><strong>Sécurité :</strong> conservation des autorisations de partage, des permissions NTFS et des groupes AGDLP ; vérification des droits de gestion de DFS.</li>
+<li><strong>Réseau :</strong> vérification de la résolution DNS, des communications AD et des flux SMB nécessaires entre les clients et la cible.</li>
+<li><strong>Déploiement utilisateur :</strong> adaptation éventuelle de la GPO de lecteurs réseau, suivie de tests avec les trois services ValorElec.</li>
+<li><strong>Continuité :</strong> distinction entre disponibilité de la racine DFS et disponibilité des serveurs contenant réellement les fichiers.</li>
+<li><strong>Exploitation :</strong> documentation des cibles, des procédures de migration, du dépannage et des sauvegardes.</li>
+</ol>
+<h5>8.9. Synthèse comparative appliquée à ValorElec</h5>
+<table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>Partage SMB actuel</th>
+<th>Avec une racine DFS-N de domaine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accès utilisateur</td>
+<td><code>\\SRV-FICHIERS-01\valorelec</code></td>
+<td><code>\\tierslieux86.fr\ValorElec\Fichiers</code></td>
+</tr>
+<tr>
+<td>Stockage des données</td>
+<td>TrueNAS iSCSI + Windows NTFS</td>
+<td><strong>Inchangé</strong></td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Groupes AD, partage SMB et NTFS</td>
+<td><strong>Inchangées</strong></td>
+</tr>
+<tr>
+<td>Montage d'un lecteur par GPO</td>
+<td>Possible</td>
+<td>Possible</td>
+</tr>
+<tr>
+<td>Changement de serveur</td>
+<td>Mise à jour des chemins concernés</td>
+<td>Mise à jour des cibles DFS, sous réserve de préparer le nouveau partage</td>
+</tr>
+<tr>
+<td>Charge d'administration</td>
+<td>Plus faible</td>
+<td>Plus élevée</td>
+</tr>
+<tr>
+<td>Protection contre la panne du serveur de fichiers</td>
+<td>Non</td>
+<td>Non, avec une seule cible</td>
+</tr>
+<tr>
+<td>Intérêt avec un seul serveur</td>
+<td>Solution simple et opérationnelle</td>
+<td>Gain surtout organisationnel et pour les migrations futures</td>
+</tr>
+</tbody>
+</table>
+<h5>8.10. Conclusion de l'étude</h5>
+<p>L'étude met en évidence qu'une <strong>racine DFS de domaine dédiée à ValorElec</strong> apporterait principalement une <strong>adresse réseau stable</strong>, une organisation logique des accès et une meilleure souplesse lors des futures migrations du serveur de fichiers.</p>
+<p>En contrepartie, l'infrastructure actuelle comporte <strong>un seul serveur de fichiers</strong>, et les utilisateurs peuvent déjà accéder au partage SMB, y compris par lecteur réseau monté via GPO.</p>
+<p>Dans ce contexte, DFS-N ajouterait une couche d'administration sans améliorer à lui seul la disponibilité des données.</p>
+<p>DFS-R constitue une fonction distincte de réplication, qui pourrait présenter un intérêt dans une architecture future à plusieurs serveurs ou sites, mais avec des contraintes de synchronisation, de conflits et de sauvegarde.</p>
+<p><strong>Bilan :</strong> l'implémentation d'une racine DFS pour ValorElec est techniquement envisageable et présente des avantages d'organisation et d'évolution, mais ses bénéfices immédiats doivent être mis en balance avec son coût d'administration.</p>
+<p>L'étude ne conclut pas à une obligation de déployer DFS.</p>
+<h5>8.11. Sources techniques</h5>
+<ul>
+<li><strong>Microsoft Learn</strong>, <a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/dfs-overview">DFS Namespaces overview</a>.</li>
+<li><strong>Microsoft Learn</strong>, <a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/create-a-dfs-namespace">Create a DFS Namespace</a>.</li>
+<li><strong>Microsoft Learn</strong>, <a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/choose-a-namespace-type">Choose a Namespace Type</a>.</li>
+<li><strong>Microsoft Learn</strong>, <a href="https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/set-the-ordering-method-for-targets-in-referrals">Set the Ordering Method for Targets in Referrals</a>.</li>
+<li><strong>Microsoft Learn</strong>, <a href="https://learn.microsoft.com/fr-fr/windows-server/storage/dfs-replication/dfs-replication-overview">DFS Replication overview</a>.</li>
+<li><strong>Microsoft Learn</strong>, <a href="https://learn.microsoft.com/fr-fr/windows-server/troubleshoot/understanding-the-lack-of-distributed-file-locking-in-dfsr">Comprendre l'absence de verrouillage de fichiers distribués dans DFSR</a>.</li>
+</ul>
+<hr />
+<h4>9. Sécurité et limites de l'architecture</h4>
+<h5>9.1 Points de sécurité mis en place</h5>
+<p>La solution intègre :</p>
+<ul>
+<li>Une authentification des utilisateurs par Active Directory ;</li>
+<li>Des groupes de sécurité organisés selon la méthode AGDLP ;</li>
+<li>Des autorisations NTFS spécifiques à chaque service ;</li>
+<li>Un contrôle des flux réseau par OPNsense ;</li>
+<li>Une séparation entre serveur de stockage et serveur de fichiers ;</li>
+<li>Une administration reposant sur des groupes plutôt que sur des comptes individuels.</li>
+</ul>
+<h5>9.2 Limites identifiées</h5>
+<p><strong>Stockage sans redondance</strong></p>
+<p>Le pool TrueNAS utilise un seul disque. Une panne de ce disque entraînerait une indisponibilité des données.</p>
+<p><strong>Serveur de fichiers unique</strong></p>
+<p>Le partage SMB repose sur <code>SRV-FICHIERS-01</code>. Son indisponibilité empêcherait les utilisateurs d'accéder aux fichiers.</p>
+<p><strong>Absence de sauvegarde dédiée validée</strong></p>
+<p>Aucun dispositif de sauvegarde et de restauration des données ValorElec n'a encore été testé dans cette mission.</p>
+<p><strong>Sécurité iSCSI perfectible</strong></p>
+<p>L'accès iSCSI pourrait être renforcé par des restrictions réseau et une authentification adaptée.</p>
+<p><strong>DFS non déployé</strong></p>
+<hr />
+<h4>10. Conclusion</h4>
+<p>La Mission 2 de l'Atelier 2 du projet TiersLieux86 a permis de répondre aux deux objectifs demandés par le CNED pour le client ValorElec.</p>
+<h5>10.1. Mise en place du serveur de fichiers iSCSI</h5>
+<p>Un serveur TrueNAS SCALE a été déployé sous Hyper-V afin de fournir un stockage iSCSI à <code>SRV-FICHIERS-01</code>, fonctionnant sous Windows Server 2025.</p>
+<p>Le stockage a été initialisé en NTFS, puis utilisé pour héberger le partage SMB <code>\\SRV-FICHIERS-01\valorelec</code>.</p>
+<p>Trois dossiers ont été créés : <code>Recherche</code>, <code>Commercial</code> et <code>Direction</code>.</p>
+<p>Les autorisations ont été configurées à l'aide des groupes Active Directory selon la méthode AGDLP, afin de garantir une séparation des accès entre les services.</p>
+<p>Les tests réalisés avec les comptes <code>ve.rd01</code>, <code>ve.com01</code> et <code>ve.dir01</code> ont confirmé :</p>
+<ul>
+<li>L'accès au partage SMB depuis le réseau ValorElec ;</li>
+<li>La création et la suppression de fichiers dans le dossier autorisé ;</li>
+<li>Le refus d'accès aux dossiers des autres services ;</li>
+<li>Le bon fonctionnement du stockage iSCSI et des permissions NTFS.</li>
+</ul>
+<p><strong>La mise en place du serveur de fichiers iSCSI est donc réalisée et validée.</strong></p>
+<hr />
+<h5>10.2. Étude de l'implémentation d'une racine DFS</h5>
+<p>Une étude technique a été réalisée sur l'intérêt d'une racine DFS dédiée à ValorElec.</p>
+<p>L'analyse a permis de distinguer :</p>
+<ul>
+<li><strong>DFS-N</strong>, qui permet de regrouper les partages sous un chemin réseau logique indépendant du nom du serveur ;</li>
+<li><strong>DFS-R</strong>, qui permet de répliquer des fichiers entre plusieurs serveurs Windows.</li>
+</ul>
+<p>L'étude a mis en évidence les avantages d'une racine DFS, notamment la centralisation des accès, la simplification des migrations et les possibilités d'évolution vers une architecture multisite.</p>
+<p>Elle a également identifié plusieurs inconvénients : complexité d'administration supplémentaire, dépendance aux services de domaine et absence de haute disponibilité automatique avec une seule cible de stockage.</p>
+<hr />
+<p><a id="atelier-2-mission-3"></a></p>
+<h3>Mission 3 – Sécurisation des partages</h3>
+<p><strong>Projet :</strong> TiersLieux86 — BTS SIO, option SISR<br />
+<strong>Entreprise concernée :</strong> ValorElec<br />
+<strong>Objet :</strong> Gestion des dossiers et automatisation des autorisations NTFS par PowerShell</p>
+<h4>1. Contexte et objectifs</h4>
+<p>La Mission 3 demande de configurer le serveur de fichiers pour sécuriser les partages de ValorElec. Selon l'énoncé du CNED, elle comporte deux tâches :</p>
+<ol>
+<li>Présenter sous forme de tableau les utilisateurs, groupes et droits associés aux partages (à l'aide du modèle Excel proposé).</li>
+<li>Écrire un script PowerShell permettant d'automatiser la mise en place de la sécurité sur les partages.</li>
+</ol>
+<p>La solution retenue repose sur la séparation des droits par groupes Active Directory et sur un <strong>script interactif</strong> permettant d'attribuer les permissions NTFS à un ou plusieurs groupes de domaine local (DL) pour un dossier choisi.</p>
+<blockquote>
+<p><strong>Périmètre du script final :</strong> gestion des dossiers et des autorisations <strong>NTFS</strong>. La création et les autorisations du partage <strong>SMB</strong> principal ont été configurées et contrôlées séparément ; elles ne sont pas modifiées par ce script.</p>
+</blockquote>
+<h4>2. Environnement technique</h4>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domaine Active Directory</td>
+<td><code>tierslieux86.fr</code></td>
+</tr>
+<tr>
+<td>Nom NetBIOS du domaine</td>
+<td><code>TIERSLIEUX86</code></td>
+</tr>
+<tr>
+<td>Contrôleur de domaine</td>
+<td><code>SRV-DC01</code></td>
+</tr>
+<tr>
+<td>Serveur de fichiers</td>
+<td><code>SRV-FICHIERS-01</code></td>
+</tr>
+<tr>
+<td>Volume de données</td>
+<td><code>E:</code> (<code>DATA_VALORELEC</code>)</td>
+</tr>
+<tr>
+<td>Racine des dossiers</td>
+<td><code>E:\ValorElec</code></td>
+</tr>
+<tr>
+<td>Dossiers métiers</td>
+<td><code>Commercial</code>, <code>Direction</code>, <code>Recherche</code></td>
+</tr>
+<tr>
+<td>Partage existant</td>
+<td><code>\\SRV-FICHIERS-01\ValorElec</code></td>
+</tr>
+<tr>
+<td>Script final</td>
+<td><code>ValorElec-Gestion-Dossiers.ps1</code></td>
+</tr>
+<tr>
+<td>Exécution prévue</td>
+<td>Sur <code>SRV-FICHIERS-01</code>, dans une console PowerShell disposant des droits requis</td>
+</tr>
+<tr>
+<td>Prérequis</td>
+<td>Module PowerShell <code>ActiveDirectory</code>, accès à l'AD et autorisation de modifier les ACL NTFS</td>
+</tr>
+</tbody>
+</table>
+<h5>2.1 Arborescence</h5>
+<pre><code class="language-text">E:\ValorElec\
+├── Commercial\
+├── Direction\
+└── Recherche\
+</code></pre>
+<h5>2.2 Groupes de sécurité utilisés</h5>
+<table>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Groupe de domaine local (DL) métier</th>
+<th>Droits NTFS métier observés avant automatisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Commercial</code></td>
+<td><code>DL_ValorElec_Commercial</code></td>
+<td>Modification</td>
+</tr>
+<tr>
+<td><code>Direction</code></td>
+<td><code>DL_ValorElec_Direction</code></td>
+<td>Modification</td>
+</tr>
+<tr>
+<td><code>Recherche</code></td>
+<td><code>DL_ValorElec_RD</code></td>
+<td>Modification</td>
+</tr>
+</tbody>
+</table>
+<p>Autres groupes présents dans la configuration :</p>
+<ul>
+<li><code>DL_ValorElec_Commun</code> : lecture et exécution sur la racine <code>E:\ValorElec</code>.</li>
+<li><code>DL_ValorElec_Admin_F</code> : contrôle total sur la racine et droits hérités sur les dossiers métiers.</li>
+<li><code>SYSTEM</code> et <code>Administrateurs</code> : contrôle total.</li>
+</ul>
+<p>Les groupes globaux <code>GG_ValorElec_Commercial</code>, <code>GG_ValorElec_Direction</code> et <code>GG_ValorElec_RD</code> ont été associés à leurs DL métiers et au groupe commun. La vérification précédente de l'AD affichait <strong>19 appartenances utilisateur</strong> réparties entre les trois GG : 1 en Commercial, 8 en Direction et 10 en Recherche.</p>
+<p><strong>Livrable de la tâche 1 :</strong> joindre le tableau Excel demandé par le CNED, détaillant les utilisateurs, leurs groupes globaux, les groupes de domaine local et les droits attribués. Ce fichier constitue un livrable distinct du présent document.</p>
+<h4>3. Partage SMB</h4>
+<p>Le partage SMB principal <code>ValorElec</code> était déjà présent sur <code>SRV-FICHIERS-01</code> et pointait vers <code>E:\ValorElec</code>.</p>
+<p>Lors des contrôles, ses autorisations étaient :</p>
+<table>
+<thead>
+<tr>
+<th>Principal</th>
+<th>Autorisation SMB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AUTORITE NT\Utilisateurs authentifiés</code></td>
+<td><code>Change</code> (modification)</td>
+</tr>
+<tr>
+<td><code>SRV-FICHIERS-01\Administrateur</code></td>
+<td><code>Full</code> (contrôle total)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Principe :</strong> les autorisations SMB permettent l'accès au partage, tandis que les ACL NTFS des dossiers limitent les actions autorisées. Les droits effectifs dépendent de l'ensemble des permissions applicables, y compris des appartenances multiples aux groupes et des règles héritées.</p>
+<h4>4. Script PowerShell retenu</h4>
+<p><strong>Nom :</strong> <code>ValorElec-Gestion-Dossiers.ps1</code></p>
+<h5>4.1 Fonctionnement</h5>
+<ol>
+<li>L'administrateur indique le nom d'un dossier dans <code>E:\ValorElec</code>.</li>
+<li>Il renseigne un ou plusieurs groupes DL ValorElec, séparés par des virgules.</li>
+<li>Pour chaque groupe, le script vérifie dans Active Directory :
+<ul>
+<li>son existence ;</li>
+<li>sa portée <code>DomainLocal</code> ;</li>
+<li>sa catégorie <code>Security</code>.</li>
+</ul>
+</li>
+<li>Pour chaque DL valide, il propose le choix <code>1</code> = <strong>Lecture seule</strong> ou <code>2</code> = <strong>Lecture + modification</strong>.</li>
+<li>Il affiche un récapitulatif et demande confirmation (<code>O/N</code>).</li>
+<li>Après confirmation, il crée le dossier s'il n'existe pas, puis applique les règles NTFS sélectionnées.</li>
+<li>Il affiche les permissions finales pour contrôle.</li>
+</ol>
+<h5>4.2 Correspondance des droits</h5>
+<table>
+<thead>
+<tr>
+<th>Choix</th>
+<th>Valeur PowerShell</th>
+<th>Effet recherché</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code> — Lecture seule</td>
+<td><code>ReadAndExecute</code></td>
+<td>Lire, parcourir et exécuter les éléments autorisés</td>
+</tr>
+<tr>
+<td><code>2</code> — Lecture + modification</td>
+<td><code>Modify</code></td>
+<td>Lire, créer, modifier et supprimer les éléments autorisés</td>
+</tr>
+</tbody>
+</table>
+<p>Les règles créées utilisent <code>ContainerInherit,ObjectInherit</code>, afin de s'appliquer au dossier, à ses sous-dossiers et à ses fichiers.</p>
+<h5>4.3 Code du script final</h5>
+<pre><code class="language-powershell"># =====================================================
+# TiersLieux86 - Atelier 2 - Mission 3
+# ValorElec - Gestion des dossiers et permissions NTFS
+# =====================================================
+
+Import-Module ActiveDirectory -ErrorAction Stop
+
+# Configuration
+$Racine = &quot;E:\ValorElec&quot;
+$Domaine = &quot;TIERSLIEUX86&quot;
+
+Write-Host &quot;`n===== GESTION DES DOSSIERS VALORELEC =====&quot; -ForegroundColor Cyan
+
+# =====================================================
+# Etape 1 : Saisie et verification du dossier
+# =====================================================
+
+$NomDossier = (Read-Host &quot;Nom du dossier&quot;).Trim()
+
+if (
+    [string]::IsNullOrWhiteSpace($NomDossier) -or
+    $NomDossier -in @(&quot;.&quot;, &quot;..&quot;) -or
+    $NomDossier.EndsWith(&quot;.&quot;) -or
+    $NomDossier.IndexOfAny([char[]]'\/:*?&quot;&lt;&gt;|') -ge 0
+) {
+    throw &quot;Nom de dossier invalide.&quot;
+}
+
+if (-not (Test-Path -LiteralPath $Racine -PathType Container)) {
+    throw &quot;Dossier racine introuvable : $Racine&quot;
+}
+
+$Chemin = Join-Path $Racine $NomDossier
+
+# =====================================================
+# Etape 2 : Saisie des groupes DL
+# =====================================================
+
+$Saisie = Read-Host &quot;Groupes DL (separes par des virgules)&quot;
+
+$Groupes = @(
+    $Saisie -split &quot;,&quot; |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { $_ } |
+        Select-Object -Unique
+)
+
+if ($Groupes.Count -eq 0) {
+    throw &quot;Aucun groupe renseigne.&quot;
+}
+
+# =====================================================
+# Etape 3 : Verification AD et choix des permissions
+# =====================================================
+
+$Permissions = @()
+
+foreach ($Groupe in $Groupes) {
+
+    Write-Host &quot;`n[AD] Verification de $Groupe&quot; -ForegroundColor Cyan
+
+    if ($Groupe -notmatch '^DL_ValorElec_[A-Za-z0-9_]+$') {
+        throw &quot;Nom de groupe invalide : $Groupe&quot;
+    }
+
+    # Verifier que le groupe existe dans Active Directory
+    try {
+        $GroupeAD = Get-ADGroup -Identity $Groupe -ErrorAction Stop
+    }
+    catch {
+        throw &quot;Groupe introuvable dans Active Directory : $Groupe&quot;
+    }
+
+    # Verifier la portee DomainLocal
+    if ($GroupeAD.GroupScope -ne &quot;DomainLocal&quot;) {
+        throw &quot;Le groupe $Groupe n'est pas un groupe de domaine local.&quot;
+    }
+
+    # Verifier qu'il s'agit d'un groupe de securite
+    if ($GroupeAD.GroupCategory -ne &quot;Security&quot;) {
+        throw &quot;Le groupe $Groupe n'est pas un groupe de securite.&quot;
+    }
+
+    Write-Host &quot;[OK] Groupe DL valide : $Groupe&quot; -ForegroundColor Green
+
+    # Choix des droits NTFS
+    Write-Host &quot;1 - Lecture seule&quot;
+    Write-Host &quot;2 - Lecture + modification&quot;
+
+    do {
+        $Choix = Read-Host &quot;Votre choix (1 ou 2)&quot;
+    } until ($Choix -in @(&quot;1&quot;, &quot;2&quot;))
+
+    if ($Choix -eq &quot;1&quot;) {
+        $Droit = &quot;ReadAndExecute&quot;
+        $Libelle = &quot;Lecture seule&quot;
+    }
+    else {
+        $Droit = &quot;Modify&quot;
+        $Libelle = &quot;Lecture + modification&quot;
+    }
+
+    $Permissions += [PSCustomObject]@{
+        Groupe  = $Groupe
+        Droit   = $Droit
+        Libelle = $Libelle
+    }
+}
+
+# =====================================================
+# Etape 4 : Recapitulatif et confirmation
+# =====================================================
+
+Write-Host &quot;`n===== RECAPITULATIF =====&quot; -ForegroundColor Cyan
+Write-Host &quot;Dossier : $Chemin&quot;
+
+$Permissions |
+    Select-Object Groupe, Libelle |
+    Format-Table -AutoSize
+
+$Confirmation = Read-Host &quot;Appliquer cette configuration ? (O/N)&quot;
+
+if ($Confirmation -notin @(&quot;O&quot;, &quot;o&quot;)) {
+    Write-Host &quot;[ANNULATION] Aucune modification effectuee.&quot; -ForegroundColor Yellow
+    return
+}
+
+# =====================================================
+# Etape 5 : Creation du dossier si absent
+# =====================================================
+
+if (-not (Test-Path -LiteralPath $Chemin -PathType Container)) {
+
+    New-Item `
+        -ItemType Directory `
+        -Path $Chemin `
+        -ErrorAction Stop | Out-Null
+
+    Write-Host &quot;[CREATION] $Chemin&quot; -ForegroundColor Green
+}
+else {
+    Write-Host &quot;[OK] Dossier existant : $Chemin&quot; -ForegroundColor Green
+}
+
+# =====================================================
+# Etape 6 : Attribution des permissions NTFS
+# =====================================================
+
+$ACL = Get-Acl -LiteralPath $Chemin -ErrorAction Stop
+
+foreach ($Permission in $Permissions) {
+
+    $Identite = &quot;$Domaine\$($Permission.Groupe)&quot;
+
+    # Nouvelle regle NTFS
+    $Regle = New-Object System.Security.AccessControl.FileSystemAccessRule(
+        $Identite,
+        $Permission.Droit,
+        &quot;ContainerInherit,ObjectInherit&quot;,
+        &quot;None&quot;,
+        &quot;Allow&quot;
+    )
+
+    # Rechercher les anciennes autorisations explicites
+    $Existantes = @($ACL.Access | Where-Object {
+        $_.IdentityReference.Value -eq $Identite -and
+        $_.AccessControlType -eq &quot;Allow&quot; -and
+        -not $_.IsInherited
+    })
+
+    # Remplacer les autorisations explicites du groupe
+    foreach ($Ancienne in $Existantes) {
+        $ACL.RemoveAccessRuleSpecific($Ancienne)
+    }
+
+    # Ajouter la permission choisie
+    $ACL.AddAccessRule($Regle)
+
+    Write-Host &quot;[CONFIGURATION] $($Permission.Groupe) : $($Permission.Libelle)&quot; -ForegroundColor Yellow
+}
+
+# Appliquer les ACL
+Set-Acl -LiteralPath $Chemin -AclObject $ACL -ErrorAction Stop
+
+# =====================================================
+# Etape 7 : Verification finale
+# =====================================================
+
+Write-Host &quot;`n===== PERMISSIONS NTFS =====&quot; -ForegroundColor Cyan
+
+$ACLFinale = Get-Acl -LiteralPath $Chemin
+
+$ACLFinale.Access |
+    Select-Object IdentityReference, FileSystemRights, IsInherited |
+    Format-Table -AutoSize
+
+Write-Host &quot;`n[OK] Configuration terminee.&quot; -ForegroundColor Green
+</code></pre>
+<h5>4.4 Exécution</h5>
+<p>Sur <code>SRV-FICHIERS-01</code>, ouvrir PowerShell avec un compte habilité, se placer dans le répertoire du script et lancer :</p>
+<pre><code class="language-powershell">.\ValorElec-Gestion-Dossiers.ps1
+</code></pre>
+<p>Exemple de saisie pour un <strong>dossier de test</strong> :</p>
+<pre><code class="language-text">Nom du dossier : Test_Permissions
+Groupes DL : DL_ValorElec_RD, DL_ValorElec_Commercial
+DL_ValorElec_RD : 1 - Lecture seule
+DL_ValorElec_Commercial : 2 - Lecture + modification
+Appliquer cette configuration ? (O/N) : O
+</code></pre>
+<h4>5. Vérifications et tests réalisés</h4>
+<p>Les vérifications suivantes ont été effectuées pendant la mise en place de l'infrastructure et des premières versions de l'automatisation :</p>
+<table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Observation</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service de partage de fichiers</td>
+<td>Service SMB en fonctionnement</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Arborescence</td>
+<td><code>Commercial</code>, <code>Direction</code>, <code>Recherche</code> détectés sur <code>E:</code></td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>ACL NTFS métiers</td>
+<td>Permissions Modification trouvées pour les trois DL métiers</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Partage SMB principal</td>
+<td><code>ValorElec</code> présent avec le bon chemin</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Autorisations SMB</td>
+<td><code>Change</code> pour Utilisateurs authentifiés, <code>Full</code> pour l'administrateur local</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Simulation d'un dossier absent</td>
+<td>Détection sans création</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Création de dossiers temporaires</td>
+<td>Création et héritage des permissions observés</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Ajout NTFS sur <code>Test_NTFS</code></td>
+<td>Droit explicite <code>Modify</code> ajouté pour <code>DL_ValorElec_RD</code></td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Partage SMB temporaire</td>
+<td><code>ValorElec_TEST</code> créé avec les autorisations attendues</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Nettoyage des tests</td>
+<td>Suppression des ressources temporaires signalée comme effectuée</td>
+<td>Validé selon le retour d'exécution</td>
+</tr>
+</tbody>
+</table>
+<h4>6. Points de vigilance</h4>
+<ul>
+<li>Le script s'exécute <strong>localement</strong> sur <code>SRV-FICHIERS-01</code> ; il ne fait pas d'administration à distance.</li>
+<li>Le module <code>ActiveDirectory</code> doit être disponible et le compte exécutant doit pouvoir consulter les groupes AD.</li>
+<li>Pour chaque DL sélectionné, le script <strong>remplace ses autorisations explicites d'autorisation</strong> sur le dossier ciblé. Il conserve les autres entrées d'ACL, notamment les autorisations héritées.</li>
+<li>Les permissions héritées, les éventuels refus explicites et les appartenances à plusieurs groupes peuvent modifier les <strong>droits effectifs</strong>. Sélectionner « Lecture seule » ne garantit donc pas à lui seul un accès strictement limité à la lecture.</li>
+<li>Le script n'ajoute ni ne retire d'utilisateurs des groupes AD et ne crée pas de partage SMB.</li>
+</ul>
+<h4>7. Bilan</h4>
+<p>La Mission 3 a permis de mettre en place une organisation de sécurité reposant sur les <strong>groupes Active Directory</strong>, les <strong>permissions NTFS</strong> et le <strong>partage SMB</strong> de ValorElec.</p>
+<p>Le livrable PowerShell retenu est volontairement simple et adaptable : l'administrateur choisit un dossier, indique les DL à autoriser et définit le niveau d'accès de chaque groupe. Le script contrôle les DL dans l'AD, confirme la demande, crée éventuellement le dossier et applique les permissions NTFS correspondantes.</p>
+<p><a id="atelier-2-mission-4"></a></p>
+<h3>Mission 4 – Stratégies de groupe</h3>
+<h4>1. Contexte de la mission</h4>
+<p>Dans le cadre du projet TiersLieux86, l'entreprise ValorElec souhaite renforcer la sécurité de son infrastructure informatique et automatiser certaines opérations d'administration.</p>
+<p>Cette mission consiste à mettre en place des stratégies de groupe (GPO) dans l'environnement Active Directory afin de :</p>
+<ul>
+<li>Déployer automatiquement Adobe Acrobat Reader sur les postes clients.</li>
+<li>Restreindre l'accès au Panneau de configuration Windows.</li>
+<li>Appliquer une politique de mots de passe standard.</li>
+<li>Appliquer une politique de mots de passe renforcée au service Direction.</li>
+<li>Vérifier l'application des stratégies sur les postes Windows 11.</li>
+</ul>
+<hr />
+<h4>2. Infrastructure utilisée</h4>
+<h5>2.1 Environnement technique</h5>
+<table>
+<thead>
+<tr>
+<th>Équipement</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRV-DC01</td>
+<td>Contrôleur de domaine Active Directory, DNS et gestion des GPO</td>
+</tr>
+<tr>
+<td>SRV-FICHIERS-01</td>
+<td>Hébergement des fichiers d'installation Adobe</td>
+</tr>
+<tr>
+<td>PC01</td>
+<td>Poste client Windows 11 — Chasseneuil</td>
+</tr>
+<tr>
+<td>PC ValorElec</td>
+<td>Poste client Windows 11 — ValorElec</td>
+</tr>
+<tr>
+<td>OPNsense</td>
+<td>Routage et filtrage réseau entre les différents sous-réseaux</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Domaine Active Directory :</strong> <code>tierslieux86.fr</code></p>
+<p><strong>Systèmes d'exploitation :</strong></p>
+<ul>
+<li>Serveurs : Windows Server 2025</li>
+<li>Postes clients : Windows 11</li>
+</ul>
+<h5>2.2 Organisation Active Directory</h5>
+<p>L'infrastructure comprend plusieurs unités d'organisation (OU).</p>
+<p>Pour le déploiement d'Acrobat Reader, deux OU contenant des ordinateurs sont concernées :</p>
+<ul>
+<li><code>OU_Ordinateurs</code> : site principal de Chasseneuil.</li>
+<li><code>OU_ValorElec/OU_Ordinateurs</code> : site ValorElec.</li>
+</ul>
+<p>Les comptes utilisateurs ValorElec sont répartis dans les OU correspondant à leurs services :</p>
+<ul>
+<li><code>OU_Commercial</code></li>
+<li><code>OU_Direction</code></li>
+<li><code>OU_RD</code></li>
+</ul>
+<p>Cette organisation permet de cibler les stratégies selon les ordinateurs, les utilisateurs ou les groupes Active Directory.</p>
+<hr />
+<h4>3. Tâche 1 — Déploiement d'Adobe Acrobat Reader par GPO</h4>
+<h5>3.1 Objectif</h5>
+<p>Automatiser l'installation d'Adobe Acrobat Reader sur les postes Windows 11 à l'aide d'une stratégie de groupe.</p>
+<p>Le logiciel doit être installé sans intervention manuelle des utilisateurs.</p>
+<h5>3.2 Préparation du programme d'installation</h5>
+<p>L'installateur officiel d'Adobe Acrobat Reader a été téléchargé au format EXE.</p>
+<p>Le contenu de l'installateur a ensuite été extrait afin de récupérer le package MSI nécessaire au déploiement par GPO.</p>
+<p>Les fichiers obtenus comprennent notamment :</p>
+<ul>
+<li><code>AcroRead.msi</code></li>
+<li><code>Data1.cab</code></li>
+<li><code>setup.exe</code></li>
+<li><code>setup.ini</code></li>
+<li>Un fichier de configuration Adobe</li>
+<li>Un correctif au format <code>.msp</code></li>
+</ul>
+<p>Le fichier <code>AcroRead.msi</code> est utilisé pour configurer l'installation du logiciel dans la GPO.</p>
+<p>Les autres fichiers sont conservés dans le dossier de déploiement afin de préserver les dépendances du package.</p>
+<h5>3.3 Création du dossier de déploiement</h5>
+<p>Le serveur <code>SRV-FICHIERS-01</code> héberge les fichiers d'installation.</p>
+<p><strong>Chemin local :</strong></p>
+<p><code>E:\Deploiement\AcrobatReader</code></p>
+<p><strong>Chemin réseau :</strong></p>
+<p><code>\\SRV-FICHIERS-01\Deploiement\AcrobatReader</code></p>
+<p><strong>Chemin du package MSI :</strong></p>
+<p><code>\\SRV-FICHIERS-01\Deploiement\AcrobatReader\AcroRead.msi</code></p>
+<p>Le dossier <code>E:\Deploiement</code> a été partagé sur le réseau sous le nom <code>Deploiement</code>.</p>
+<h6>Autorisations SMB</h6>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Autorisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilisateurs authentifiés</td>
+<td>Lecture</td>
+</tr>
+<tr>
+<td>Administrateur local</td>
+<td>Contrôle total</td>
+</tr>
+</tbody>
+</table>
+<h6>Autorisations NTFS</h6>
+<table>
+<thead>
+<tr>
+<th>Groupe</th>
+<th>Autorisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SYSTEM</td>
+<td>Contrôle total</td>
+</tr>
+<tr>
+<td>Administrateurs</td>
+<td>Contrôle total</td>
+</tr>
+<tr>
+<td>DL_ValorElec_Admin_F</td>
+<td>Contrôle total</td>
+</tr>
+<tr>
+<td>Ordinateurs du domaine</td>
+<td>Lecture et exécution</td>
+</tr>
+</tbody>
+</table>
+<p>Le groupe <code>Ordinateurs du domaine</code> dispose des permissions nécessaires pour permettre aux comptes ordinateurs d'accéder aux fichiers d'installation.</p>
+<p>L'installation attribuée à un ordinateur par GPO utilise le contexte système du poste client.</p>
+<h5>3.4 Création de la GPO</h5>
+<p>La console de gestion des stratégies de groupe (GPMC) a été utilisée sur <code>SRV-DC01</code>.</p>
+<p><strong>Nom de la GPO :</strong></p>
+<p><code>GPO_Deploiement_AcrobatReader</code></p>
+<p>La stratégie a été créée dans le conteneur :</p>
+<p><code>Objets de stratégie de groupe</code></p>
+<p>Elle a ensuite été liée aux deux OU contenant les ordinateurs concernés :</p>
+<ul>
+<li><code>OU_Ordinateurs</code></li>
+<li><code>OU_ValorElec/OU_Ordinateurs</code></li>
+</ul>
+<p>Une seule GPO est ainsi utilisée pour les deux sites.</p>
+<h5>3.5 Configuration du package MSI</h5>
+<p>Dans l'éditeur de gestion des stratégies de groupe :</p>
+<p><strong>Chemin de configuration :</strong></p>
+<p>Configuration ordinateur
+→ Stratégies
+→ Paramètres du logiciel
+→ Installation de logiciel</p>
+<p>Un nouveau package a été ajouté avec le chemin UNC :</p>
+<p><code>\\SRV-FICHIERS-01\Deploiement\AcrobatReader\AcroRead.msi</code></p>
+<p><strong>Type de déploiement :</strong> Attribué</p>
+<p>Le logiciel est ainsi destiné aux ordinateurs concernés lors du traitement des stratégies au démarrage.</p>
+<h5>3.6 Actualisation des stratégies</h5>
+<p>Sur les postes clients Windows 11, les commandes suivantes ont été utilisées :</p>
+<pre><code class="language-powershell">gpupdate /force
+</code></pre>
+<p>Puis :</p>
+<pre><code class="language-powershell">Restart-Computer
+</code></pre>
+<p>L'application de la stratégie peut être contrôlée avec :</p>
+<pre><code class="language-powershell">gpresult /r /scope computer
+</code></pre>
+<p>La stratégie <code>GPO_Deploiement_AcrobatReader</code> apparaît dans la liste des objets de stratégie de groupe appliqués.</p>
+<h5>3.7 Problème de connectivité rencontré</h5>
+<p>Lors des premiers tests, Acrobat Reader s'installait sur le poste ValorElec, mais pas sur le poste Chasseneuil.</p>
+<p>Le poste Chasseneuil recevait pourtant correctement la GPO.</p>
+<p>Un diagnostic réseau a été réalisé avec :</p>
+<pre><code class="language-powershell">Test-NetConnection SRV-FICHIERS-01 -Port 445
+</code></pre>
+<h6>Résultat initial</h6>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adresse du PC Chasseneuil</td>
+<td>192.168.2.100</td>
+</tr>
+<tr>
+<td>Adresse de SRV-FICHIERS-01</td>
+<td>10.2.0.4</td>
+</tr>
+<tr>
+<td>Résolution DNS</td>
+<td>Fonctionnelle</td>
+</tr>
+<tr>
+<td>Connectivité ICMP</td>
+<td>Fonctionnelle</td>
+</tr>
+<tr>
+<td>Port TCP 445</td>
+<td>Inaccessible</td>
+</tr>
+</tbody>
+</table>
+<p>Le résultat affichait :</p>
+<p><code>TcpTestSucceeded : False</code></p>
+<p>L'accès au serveur de fichiers était donc bloqué sur le port utilisé par SMB.</p>
+<h6>Vérification du pare-feu Windows</h6>
+<p>Les règles entrantes de <code>SRV-FICHIERS-01</code> ont été examinées.</p>
+<p>La règle SMB entrante était activée et autorisait les connexions.</p>
+<p>Le filtre d'adresses indiquait :</p>
+<ul>
+<li><code>LocalAddress : Any</code></li>
+<li><code>RemoteAddress : Any</code></li>
+</ul>
+<p>L'analyse s'est ensuite poursuivie sur le pare-feu OPNsense.</p>
+<h5>3.8 Correction sur OPNsense</h5>
+<p>L'analyse des règles OPNsense a montré qu'une règle SMB existait entre le réseau ValorElec et le serveur de fichiers, mais qu'aucune règle équivalente n'autorisait Chasseneuil à accéder à ce serveur.</p>
+<p>Une nouvelle règle a donc été créée.</p>
+<p><strong>Règle : Autoriser SMB Chasseneuil vers SRV-FICHIERS-01</strong></p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pare-feu</td>
+<td>OPNsense</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>OPT1</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Entrante</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Version IP</td>
+<td>IPv4</td>
+</tr>
+<tr>
+<td>Protocole</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>OPT1 net — réseau 192.168.2.0/24</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>10.2.0.4</td>
+</tr>
+<tr>
+<td>Port destination</td>
+<td>445 (Microsoft-DS)</td>
+</tr>
+<tr>
+<td>Objectif</td>
+<td>Permettre l'accès SMB au serveur de fichiers depuis Chasseneuil</td>
+</tr>
+</tbody>
+</table>
+<p>Cette règle autorise les connexions SMB nécessaires à la récupération du package MSI depuis le site Chasseneuil.</p>
+<p>Elle limite la destination au serveur concerné, sans autoriser indistinctement les connexions vers tous les équipements.</p>
+<h6>Validation</h6>
+<p>Après application de la règle OPNsense, le test a été relancé :</p>
+<pre><code class="language-powershell">Test-NetConnection SRV-FICHIERS-01 -Port 445
+</code></pre>
+<p><strong>Résultat : connexion SMB fonctionnelle.</strong></p>
+<p>Le poste Chasseneuil a ensuite pu installer Acrobat Reader par GPO.</p>
+<h5>3.9 Résultats de la tâche 1</h5>
+<table>
+<thead>
+<tr>
+<th>Vérification</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package MSI disponible</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Partage réseau accessible aux ordinateurs autorisés</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>GPO créée et liée aux deux OU</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>GPO appliquée au poste ValorElec</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>GPO appliquée au poste Chasseneuil</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Acrobat Reader installé sur ValorElec</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Acrobat Reader installé sur Chasseneuil</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Correction du filtrage SMB OPNsense</td>
+<td>Validé</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion : le déploiement d'Acrobat Reader par GPO fonctionne sur les deux sites.</strong></p>
+<hr />
+<h4>4. Tâche 2 — Restrictions et politiques de sécurité</h4>
+<h5>4.1 Objectif</h5>
+<p>Appliquer des restrictions de sécurité aux utilisateurs du domaine Active Directory.</p>
+<p>Deux besoins sont identifiés :</p>
+<ol>
+<li>Empêcher les utilisateurs standards d'accéder au Panneau de configuration Windows.</li>
+<li>Définir des politiques de mots de passe différentes pour les utilisateurs standards et les membres du service Direction.</li>
+</ol>
+<hr />
+<h5>4.2 Restriction du Panneau de configuration</h5>
+<h6>Création de la GPO</h6>
+<p>Une nouvelle GPO a été créée sur <code>SRV-DC01</code>.</p>
+<p><strong>Nom :</strong></p>
+<p><code>GPO_Restriction_PanneauConfiguration</code></p>
+<h6>Configuration</h6>
+<p>Dans l'éditeur de gestion des stratégies de groupe :</p>
+<p>Configuration utilisateur
+→ Stratégies
+→ Modèles d'administration
+→ Panneau de configuration</p>
+<p>Le paramètre suivant a été activé :</p>
+<p><strong>Interdire l'accès au Panneau de configuration et à l'application Paramètres du PC</strong></p>
+<p>Cette restriction empêche les utilisateurs concernés d'ouvrir le Panneau de configuration et les Paramètres Windows.</p>
+<h6>Liaison de la GPO</h6>
+<p>La GPO a été liée directement au domaine :</p>
+<p><code>tierslieux86.fr</code></p>
+<p>Cette liaison permet de cibler les comptes utilisateurs des différentes OU du domaine.</p>
+<h6>Exclusion des administrateurs du domaine</h6>
+<p>Les administrateurs du domaine doivent conserver l'accès au Panneau de configuration.</p>
+<p>Une exception a donc été configurée dans :</p>
+<p>GPO
+→ Délégation
+→ Avancé</p>
+<p>Pour le groupe :</p>
+<p><code>TIERSLIEUX86\Admins du domaine</code></p>
+<p>L'autorisation suivante a été définie :</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Appliquer la stratégie de groupe</td>
+<td>Refuser</td>
+</tr>
+</tbody>
+</table>
+<p>Les autres autorisations administratives du groupe ont été conservées.</p>
+<p>Cette configuration empêche les membres du groupe <code>Admins du domaine</code> de recevoir cette restriction.</p>
+<h6>Tests réalisés</h6>
+<p>Deux types de comptes ont été utilisés :</p>
+<table>
+<thead>
+<tr>
+<th>Compte testé</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilisateur standard du domaine</td>
+<td>Accès bloqué</td>
+</tr>
+<tr>
+<td>Administrateur du domaine</td>
+<td>Accès autorisé</td>
+</tr>
+</tbody>
+</table>
+<p>Les tests ont confirmé le fonctionnement de la restriction et de l'exclusion des administrateurs du domaine.</p>
+<p><strong>Résultat : validé.</strong></p>
+<hr />
+<h4>5. Politique de mots de passe standard</h4>
+<h5>5.1 Objectif</h5>
+<p>Appliquer les exigences de sécurité générales aux utilisateurs du domaine.</p>
+<p>La stratégie est configurée dans la :</p>
+<p><code>Default Domain Policy</code></p>
+<p>Cette stratégie définit notamment la politique de mots de passe par défaut des comptes Active Directory.</p>
+<h5>5.2 Configuration</h5>
+<p>Sur <code>SRV-DC01</code>, la GPO a été modifiée depuis GPMC.</p>
+<p><strong>Chemin :</strong></p>
+<p>Configuration ordinateur
+→ Stratégies
+→ Paramètres Windows
+→ Paramètres de sécurité
+→ Stratégies de comptes
+→ Stratégie de mot de passe</p>
+<h6>Paramètres appliqués</h6>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Longueur minimale du mot de passe</td>
+<td>8 caractères</td>
+</tr>
+<tr>
+<td>Durée maximale du mot de passe</td>
+<td>30 jours</td>
+</tr>
+<tr>
+<td>Durée minimale du mot de passe</td>
+<td>1 jour</td>
+</tr>
+<tr>
+<td>Historique des mots de passe</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Exigences de complexité</td>
+<td>Activées</td>
+</tr>
+<tr>
+<td>Chiffrement réversible</td>
+<td>Désactivé</td>
+</tr>
+</tbody>
+</table>
+<h6>Verrouillage des comptes</h6>
+<p>Dans :</p>
+<p>Stratégies de comptes
+→ Stratégie de verrouillage du compte</p>
+<p>Les paramètres suivants ont été configurés :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seuil de verrouillage</td>
+<td>2 tentatives infructueuses</td>
+</tr>
+<tr>
+<td>Durée du verrouillage</td>
+<td>10 minutes</td>
+</tr>
+<tr>
+<td>Réinitialisation du compteur</td>
+<td>10 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>Ces paramètres correspondent aux exigences standards indiquées dans l'énoncé.</p>
+<h5>5.3 Vérification PowerShell</h5>
+<p>La configuration du domaine peut être vérifiée sur <code>SRV-DC01</code> avec :</p>
+<pre><code class="language-powershell">Get-ADDefaultDomainPasswordPolicy |
+    Format-List MinPasswordLength,
+                MaxPasswordAge,
+                PasswordHistoryCount,
+                LockoutThreshold,
+                LockoutDuration
+</code></pre>
+<p>La vérification réalisée a confirmé les paramètres standards attendus.</p>
+<p><strong>Résultat : validé.</strong></p>
+<hr />
+<h4>6. Politique renforcée pour le service Direction</h4>
+<h5>6.1 Objectif</h5>
+<p>Le service Direction doit disposer d'une politique de mots de passe spécifique.</p>
+<p>Les exigences sont différentes de la stratégie standard.</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Standard</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Longueur minimale</td>
+<td>8 caractères</td>
+<td>12 caractères</td>
+</tr>
+<tr>
+<td>Durée maximale</td>
+<td>30 jours</td>
+<td>60 jours</td>
+</tr>
+<tr>
+<td>Historique</td>
+<td>12</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Seuil de verrouillage</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Durée de verrouillage</td>
+<td>10 minutes</td>
+<td>5 minutes</td>
+</tr>
+</tbody>
+</table>
+<h5>6.2 Choix technique</h5>
+<p>Une GPO classique liée à l'OU Direction ne permet pas d'appliquer une politique de mots de passe différente aux utilisateurs du domaine.</p>
+<p>Une stratégie de mots de passe affinée, appelée <strong>Fine-Grained Password Policy (FGPP)</strong>, a donc été utilisée.</p>
+<p>Cette stratégie est représentée dans Active Directory par un objet Password Settings Object (PSO).</p>
+<h5>6.3 Création de la PSO</h5>
+<p>Sur <code>SRV-DC01</code>, le Centre d'administration Active Directory a été ouvert avec :</p>
+<pre><code class="language-powershell">dsac.exe
+</code></pre>
+<p>La stratégie a été créée dans :</p>
+<p><code>tierslieux86.fr → System → Password Settings Container</code></p>
+<p><strong>Nom de la stratégie :</strong></p>
+<p><code>PSO_ValorElec_Direction</code></p>
+<p><strong>Priorité :</strong> <code>10</code></p>
+<p>Le champ Priorité, ou Précédence, permet de départager plusieurs PSO applicables à un même utilisateur.</p>
+<p>La PSO prend le dessus sur la politique de mots de passe standard lorsqu'elle s'applique à un utilisateur.</p>
+<h5>6.4 Paramètres de la PSO</h5>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>PSO_ValorElec_Direction</td>
+</tr>
+<tr>
+<td>Priorité</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Longueur minimale</td>
+<td>12 caractères</td>
+</tr>
+<tr>
+<td>Historique</td>
+<td>24 mots de passe</td>
+</tr>
+<tr>
+<td>Durée minimale</td>
+<td>1 jour</td>
+</tr>
+<tr>
+<td>Durée maximale</td>
+<td>60 jours</td>
+</tr>
+<tr>
+<td>Complexité</td>
+<td>Activée</td>
+</tr>
+<tr>
+<td>Chiffrement réversible</td>
+<td>Désactivé</td>
+</tr>
+<tr>
+<td>Seuil de verrouillage</td>
+<td>1 tentative</td>
+</tr>
+<tr>
+<td>Durée de verrouillage</td>
+<td>5 minutes</td>
+</tr>
+<tr>
+<td>Réinitialisation du compteur</td>
+<td>5 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>La stratégie a été associée directement au groupe global :</p>
+<p><code>GG_ValorElec_Direction</code></p>
+<p>Les membres de ce groupe sont ainsi concernés par la politique renforcée.</p>
+<h5>6.5 Vérification de l'application</h5>
+<p>Une première vérification a été réalisée sur le compte :</p>
+<p><code>ve.dir01</code></p>
+<p>Commande PowerShell :</p>
+<pre><code class="language-powershell">Get-ADUserResultantPasswordPolicy -Identity &quot;ve.dir01&quot; |
+    Format-List Name,
+                Precedence,
+                MinPasswordLength,
+                MaxPasswordAge,
+                PasswordHistoryCount,
+                LockoutThreshold,
+                LockoutDuration
+</code></pre>
+<h6>Résultat initial</h6>
+<p>La stratégie était correctement appliquée, avec les valeurs suivantes :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>PSO_ValorElec_Direction</td>
+</tr>
+<tr>
+<td>Precedence</td>
+<td>10</td>
+</tr>
+<tr>
+<td>MinPasswordLength</td>
+<td>12</td>
+</tr>
+<tr>
+<td>MaxPasswordAge</td>
+<td>60 jours</td>
+</tr>
+<tr>
+<td>PasswordHistoryCount</td>
+<td>24</td>
+</tr>
+<tr>
+<td>LockoutThreshold</td>
+<td>5</td>
+</tr>
+<tr>
+<td>LockoutDuration</td>
+<td>5 minutes</td>
+</tr>
+</tbody>
+</table>
+<h6>Résultat final</h6>
+<p>La stratégie de mots de passe renforcée est appliquée à <code>ve.dir01</code> et correspond aux exigences du service Direction.</p>
+<hr />
+<h4>7. Tâche 4 — Tests sur les postes clients Windows 11</h4>
+<h5>7.1 Vérification des stratégies appliquées</h5>
+<p>La commande suivante permet de forcer l'actualisation des stratégies :</p>
+<pre><code class="language-powershell">gpupdate /force
+</code></pre>
+<p>Pour afficher les stratégies appliquées à l'ordinateur :</p>
+<pre><code class="language-powershell">gpresult /r /scope computer
+</code></pre>
+<p>Pour afficher les stratégies appliquées à l'utilisateur :</p>
+<pre><code class="language-powershell">gpresult /r /scope user
+</code></pre>
+<p>Ces commandes permettent de vérifier que les stratégies attendues sont reçues.</p>
+<h5>7.2 Tableau récapitulatif des tests</h5>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application de la GPO Acrobat Reader sur ValorElec</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Installation d'Acrobat Reader sur ValorElec</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Application de la GPO Acrobat Reader sur Chasseneuil</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Installation d'Acrobat Reader sur Chasseneuil</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Accès SMB depuis Chasseneuil après correction OPNsense</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Blocage du Panneau de configuration pour un utilisateur standard</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Accès au Panneau de configuration pour un administrateur du domaine</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Configuration de la politique de mots de passe standard</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Application de la PSO sur le compte ve.dir01</td>
+<td>Validé</td>
+</tr>
+<tr>
+<td>Vérification des paramètres de la PSO Direction</td>
+<td>Validé</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4>8. Bilan de la mission</h4>
+<p>La Mission 4 a permis de mettre en place plusieurs mécanismes de gestion et de sécurité dans l'infrastructure TiersLieux86.</p>
+<h6>Déploiement logiciel</h6>
+<p>Une GPO centralisée permet d'installer Adobe Acrobat Reader sur les ordinateurs Windows 11 des sites Chasseneuil et ValorElec.</p>
+<p>Le logiciel est distribué depuis un partage SMB hébergé sur <code>SRV-FICHIERS-01</code>.</p>
+<h6>Sécurité des utilisateurs</h6>
+<p>Une GPO interdit aux utilisateurs standards d'accéder au Panneau de configuration et aux Paramètres Windows.</p>
+<p>Les administrateurs du domaine sont exclus de cette restriction afin de conserver leurs possibilités d'administration.</p>
+<h6>Gestion des mots de passe</h6>
+<p>Deux niveaux de sécurité ont été configurés :</p>
+<ul>
+<li>Politique standard via la Default Domain Policy.</li>
+<li>Politique renforcée pour la Direction via une PSO.</li>
+</ul>
+<h6>Sécurité réseau</h6>
+<p>Le diagnostic du déploiement a également permis d'identifier un blocage SMB entre les réseaux Chasseneuil et ValorElec.</p>
+<p>Une règle OPNsense ciblée a été ajoutée afin d'autoriser le trafic TCP 445 vers <code>SRV-FICHIERS-01</code>.</p>
+<p>Le bon fonctionnement du déploiement sur les deux sites a ensuite été confirmé.</p>
+<hr />
+<h4>9. Conclusion</h4>
+<p>Les stratégies de groupe ont permis d'automatiser le déploiement d'Acrobat Reader et de renforcer les restrictions appliquées aux utilisateurs.</p>
+<p>La politique de mots de passe standard a été configurée au niveau du domaine, tandis qu'une stratégie affinée a été mise en place pour le service Direction.</p>
+<p>Les tests effectués ont permis de valider le fonctionnement des configurations et de résoudre le problème de connectivité rencontré entre Chasseneuil et le serveur de fichiers.</p>
+<p>Cette réalisation répond aux objectifs techniques retenus pour la mission et constitue une base de gestion centralisée des logiciels et des paramètres de sécurité dans l'infrastructure TiersLieux86.</p>
+  </main>
+</body>
+</html>

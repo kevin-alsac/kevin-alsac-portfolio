@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Projets BTS SIO - Portfolio kévin ALSAC</title>
+    <title>Projets professionnels - BTS SIO - Portfolio kévin ALSAC</title>
     <link
       href="../assets/vendor/bootstrap/css/bootstrap.min.css"
       rel="stylesheet"
@@ -40,19 +40,34 @@
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                Parcours <span class="nav-dropdown-arrow" aria-hidden="true"></span>
+                Parcours
+                <span class="nav-dropdown-arrow" aria-hidden="true"></span>
               </button>
               <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="../index.html#bts-sio">BTS SIO</a></li>
-                <li><a class="dropdown-item" href="../index.html#diplomas">Diplômes</a></li>
-                <li><a class="dropdown-item" href="../index.html#experience">Expériences pro</a></li>
+                <li>
+                  <a class="dropdown-item" href="../index.html#bts-sio"
+                    >BTS SIO</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="../index.html#diplomas"
+                    >Diplômes</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="../index.html#experience"
+                    >Expériences pro</a
+                  >
+                </li>
               </ul>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="../index.html#skills">Compétences</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link active" href="../index.html#projects">Projets</a>
+              <a class="nav-link active" href="../index.html#projects"
+                >Projets</a
+              >
             </li>
             <li class="nav-item">
               <a class="nav-link" href="../index.html#veille">Veille techno</a>
@@ -67,8 +82,14 @@
             aria-label="Activer le mode clair"
             title="Changer de thème"
           >
-            <span class="theme-toggle-icon theme-toggle-sun" aria-hidden="true"></span>
-            <span class="theme-toggle-icon theme-toggle-moon" aria-hidden="true"></span>
+            <span
+              class="theme-toggle-icon theme-toggle-sun"
+              aria-hidden="true"
+            ></span>
+            <span
+              class="theme-toggle-icon theme-toggle-moon"
+              aria-hidden="true"
+            ></span>
           </button>
         </div>
       </div>
@@ -76,15 +97,16 @@
 
     <main class="page-shell">
       <div class="container">
-        <a class="back-link" href="../index.html#projects">← Retour aux projets</a>
+        <a class="back-link" href="../index.html#projects"
+          >← Retour aux projets</a
+        >
         <div class="page-intro mb-5">
           <div class="section-label">Formation</div>
           <h1 class="section-title title-accent">
-            Projets <span class="gradient-text">BTS SIO</span>
+            Projets <span class="gradient-text">professionnels</span>
           </h1>
           <p class="section-text">
-            Cette page regroupe les projets réalisés dans le cadre du BTS SIO
-            option SISR : administration système, réseau, services et sécurité.
+            Réalisations professionnelles préparées pour l’épreuve E6 du BTS SIO option SISR.
           </p>
         </div>
 
@@ -92,20 +114,20 @@
           <div class="col-lg-6">
             <article class="project-list-card">
               <div class="project-subtitle">Projet 1 : E6 · BTS SIO SISR</div>
-              <h3 class="h4 mb-3">Infrastructure réseau – TiersLieux86</h3>
+              <h3 class="h4 mb-3">TiersLieux86 – Intégration de ValorElec</h3>
               <p class="card-text">
-                Réalisation d'une partie de l'infrastructure du site de Chasseneuil :
-                trois VM sous Hyper-V, un domaine Windows et des accès aux fichiers sécurisés.
+                J’ai adapté l’infrastructure de Chasseneuil pour accueillir
+                ValorElec avec un réseau dédié, 19 comptes de domaine et des
+                dossiers partagés accessibles selon le service.
               </p>
               <p class="project-repository">
-                Travail mené en mode projet, avec <strong>GitLab pour le suivi des tâches,
-                la documentation technique et la traçabilité des modifications</strong> ·
                 <a
                   href="https://gitlab.com/bts-sio-option-sisr/TiersLieux86-Infrastructure"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <strong>Consulter le dépôt</strong> <span class="visually-hidden">(nouvel onglet)</span><span aria-hidden="true">↗</span>
+                  Projet sur GitLab <span aria-hidden="true">↗</span>
+                  <span class="visually-hidden">(nouvel onglet)</span>
                 </a>
               </p>
               <div class="project-card-actions">
@@ -125,454 +147,150 @@
               </div>
             </article>
           </div>
-
-          <div class="col-lg-6">
-            <article class="project-list-card">
-              <div class="project-subtitle">Mission 1 · Support & maintenance</div>
-              <h3 class="h4 mb-3">Clé USB multi-outils de maintenance</h3>
-              <p class="card-text">
-                Conception d'une clé Ventoy regroupant systèmes live, antivirus
-                et outils de diagnostic pour intervenir sur des postes Windows
-                et Linux.
-              </p>
-              <div class="project-card-actions">
-                <div class="project-card-chips">
-                  <span class="chip">Ventoy</span>
-                  <span class="chip">Kali Linux</span>
-                  <span class="chip">Diagnostic</span>
-                </div>
-                <button
-                  class="btn btn-main project-detail-btn"
-                  type="button"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modal-maintenance"
-                >
-                  Voir le projet
-                </button>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-lg-6">
-            <article class="project-list-card">
-              <div class="project-subtitle">Mission 2 · Sauvegarde</div>
-              <h3 class="h4 mb-3">Sauvegarde centralisée avec Veeam</h3>
-              <p class="card-text">
-                Mise en place et test d'une sauvegarde automatisée des données
-                utilisateurs vers un serveur de stockage Windows centralisé.
-              </p>
-              <div class="project-card-actions">
-                <div class="project-card-chips">
-                  <span class="chip">Veeam Agent</span>
-                  <span class="chip">Windows Server</span>
-                  <span class="chip">Restauration</span>
-                </div>
-                <button
-                  class="btn btn-main project-detail-btn"
-                  type="button"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modal-veeam"
-                >
-                  Voir le projet
-                </button>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-lg-6">
-            <article class="project-list-card">
-              <div class="project-subtitle">Mission 3 · Déploiement</div>
-              <h3 class="h4 mb-3">Déploiement d'images avec FOG Project</h3>
-              <p class="card-text">
-                Déploiement automatisé d'images Windows et Linux via le réseau,
-                grâce à un serveur FOG et au démarrage PXE.
-              </p>
-              <div class="project-card-actions">
-                <div class="project-card-chips">
-                  <span class="chip">FOG Project</span>
-                  <span class="chip">PXE</span>
-                  <span class="chip">Debian</span>
-                </div>
-                <button
-                  class="btn btn-main project-detail-btn"
-                  type="button"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modal-fog"
-                >
-                  Voir le projet
-                </button>
-              </div>
-            </article>
-          </div>
-
         </div>
       </div>
     </main>
 
-    <div class="modal fade" id="modal-maintenance" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div
+      class="modal fade"
+      id="modal-projet-e6"
+      tabindex="-1"
+      aria-labelledby="modal-projet-e6-title"
+      aria-hidden="true"
+    >
+      <div
+        class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+      >
         <div class="modal-content project-detail-modal">
           <div class="modal-header">
-            <h2 class="modal-title h4">Clé USB multi-outils de maintenance</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-          </div>
-          <div class="modal-body">
-            <div class="stage-report bts-project-report">
-              <section class="stage-report-hero">
-                <div>
-                  <div class="project-subtitle">Mission 1 · Support & maintenance</div>
-                  <h3>Clé USB multi-outils de maintenance</h3>
-                  <p>Création d'un support d'intervention portable permettant de diagnostiquer, désinfecter et maintenir des postes Windows et Linux.</p>
-                </div>
-                <div class="stage-report-place">
-                  <span class="stage-report-place-label">Environnement</span>
-                  <strong>Support informatique</strong>
-                  <span>Ventoy · Kali Linux · Windows 11</span>
-                  <span>Outils live et applications portables</span>
-                  <span>Tests réalisés sous VMware</span>
-                </div>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Contexte et choix de la solution</h4>
-                <div class="stage-report-grid">
-                  <div>
-                    <h5>Besoin identifié</h5>
-                    <p>Les techniciens doivent pouvoir intervenir rapidement sur des postes en panne ou infectés, y compris hors du domaine Active Directory.</p>
-                  </div>
-                  <div>
-                    <h5>Choix de Ventoy</h5>
-                    <p>Ventoy a été retenu pour sa compatibilité avec les machines récentes et sa gestion simple de plusieurs ISO par glisser-déposer.</p>
-                  </div>
-                </div>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Conception de la clé</h4>
-                <article class="stage-task">
-                  <h5>Configuration de l'amorçage</h5>
-                  <p>Paramétrage du clavier AZERTY et du français, puis ajout des images Kali Linux, Windows 11, Avira Rescue System, Dr.Web LiveDisk, Kaspersky Rescue Disk et MemTest86+.</p>
-                </article>
-                <article class="stage-task">
-                  <h5>Sélection des outils portables</h5>
-                  <p>Organisation des outils Windows et Linux : Wireshark, Advanced IP Scanner, NetSetMan, HWiNFO, CrystalDiskInfo, GpuTest, LibreOffice et FastCopy.</p>
-                </article>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Tests et validations</h4>
-                <article class="stage-task">
-                  <h5>Diagnostic matériel et stockage</h5>
-                  <p>Exécution de MemTest86+ puis utilisation de GParted dans Kali Linux pour préparer un disque de test en table GPT avec partition NTFS.</p>
-                </article>
-                <article class="stage-task">
-                  <h5>Analyse antivirus</h5>
-                  <p>Démarrage d'Avira Rescue System, contrôle du montage de la partition système et lancement d'une analyse complète.</p>
-                </article>
-              </section>
-
-              <section class="stage-report-section stage-report-notice">
-                <h4>Résultat</h4>
-                <p>La clé USB regroupe les outils essentiels de diagnostic, maintenance et récupération dans un support autonome, réutilisable sur différents postes.</p>
-              </section>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-cv" data-bs-dismiss="modal">Fermer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="modal-veeam" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content project-detail-modal">
-          <div class="modal-header">
-            <h2 class="modal-title h4">Sauvegarde centralisée avec Veeam</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-          </div>
-          <div class="modal-body">
-            <div class="stage-report bts-project-report">
-              <section class="stage-report-hero">
-                <div>
-                  <div class="project-subtitle">Mission 2 · Sauvegarde</div>
-                  <h3>Sauvegarde centralisée avec Veeam</h3>
-                  <p>Mise en place d'une sauvegarde automatisée des données utilisateurs vers un serveur de stockage Windows centralisé.</p>
-                </div>
-                <div class="stage-report-place">
-                  <span class="stage-report-place-label">Environnement</span>
-                  <strong>Infrastructure Windows virtualisée</strong>
-                  <span>Windows Server 2025 et Windows 11</span>
-                  <span>Deux postes clients de test</span>
-                  <span>Veeam Agent for Windows</span>
-                </div>
-              </section>
-              <section class="stage-report-section">
-                <h4>Contexte et solution</h4>
-                <div class="stage-report-grid">
-                  <div><h5>Besoin</h5><p>Sauvegarder les documents et profils utilisateurs, avec une procédure fiable de restauration.</p></div>
-                  <div><h5>Choix technique</h5><p>Veeam Agent a été retenu pour sa gratuité, sa fiabilité et sa capacité à restaurer fichiers ou systèmes.</p></div>
-                </div>
-              </section>
-              <section class="stage-report-section">
-                <h4>Réalisations</h4>
-                <article class="stage-task"><h5>Préparation du serveur</h5><p>Création d'un partage « Sauvegardes » et d'un compte dédié disposant des droits de lecture et d'écriture.</p></article>
-                <article class="stage-task"><h5>Configuration des clients</h5><p>Installation de Veeam Agent sur deux postes, avec sauvegarde des documents, profils Firefox et Thunderbird.</p></article>
-                <article class="stage-task"><h5>Planification et restauration</h5><p>Configuration d'une exécution quotidienne, contrôle de la sauvegarde et test de restauration depuis une machine cliente.</p></article>
-              </section>
-              <section class="stage-report-section stage-report-notice"><h4>Résultat</h4><p>Les données sont sauvegardées de manière centralisée et la restauration des fichiers a été validée.</p></section>
-            </div>
-            <div class="bts-legacy-content">
-            <div class="stage-report bts-project-report">
-              <section class="stage-report-hero">
-                <div>
-                  <div class="project-subtitle">Mission 1 · Support & maintenance</div>
-                  <h3>Clé USB multi-outils de maintenance</h3>
-                  <p>Conception d'un support d'intervention portable pour diagnostiquer, maintenir et récupérer des postes Windows et Linux.</p>
-                </div>
-                <div class="stage-report-place">
-                  <span class="stage-report-place-label">Environnement</span>
-                  <strong>Support informatique</strong>
-                  <span>Ventoy · Kali Linux · Windows 11</span>
-                  <span>Outils de diagnostic et antivirus live</span>
-                  <span>Tests sous VMware</span>
-                </div>
-              </section>
-              <section class="stage-report-section">
-                <h4>Contexte et solution</h4>
-                <div class="stage-report-grid">
-                  <div><h5>Besoin</h5><p>Centraliser les outils de diagnostic, désinfection et maintenance sur un support utilisable même hors réseau.</p></div>
-                  <div><h5>Choix technique</h5><p>Ventoy permet de démarrer plusieurs ISO depuis une même clé et simplifie les mises à jour.</p></div>
-                </div>
-              </section>
-              <section class="stage-report-section">
-                <h4>Réalisations</h4>
-                <article class="stage-task"><h5>Préparation du support</h5><p>Configuration de Ventoy en français/AZERTY et intégration de Kali Linux, Windows 11, antivirus live et MemTest86+.</p></article>
-                <article class="stage-task"><h5>Outillage de maintenance</h5><p>Sélection d'outils réseau, matériel, stockage et GPU : Wireshark, HWiNFO, CrystalDiskInfo, GpuTest et FastCopy.</p></article>
-                <article class="stage-task"><h5>Tests de fonctionnement</h5><p>Validation de l'amorçage, du test mémoire, du partitionnement avec GParted et de l'analyse antivirus.</p></article>
-              </section>
-              <section class="stage-report-section stage-report-notice"><h4>Résultat</h4><p>Un support portable prêt pour les opérations de diagnostic, de maintenance et de récupération.</p></section>
-            </div>
-            <p class="card-text bts-legacy-content">
-              Mise en œuvre d'une sauvegarde centralisée des profils et documents
-              utilisateurs dans un environnement Windows virtualisé.
-            </p>
-            <ul class="project-detail-list">
-              <li>Création d'un serveur de stockage et d'un partage « Sauvegardes ».</li>
-              <li>Configuration de comptes dédiés et des droits d'accès associés.</li>
-              <li>Déploiement de Veeam Agent sur deux postes Windows 11.</li>
-              <li>Sauvegarde planifiée des documents, profils Firefox et Thunderbird.</li>
-              <li>Vérification de l'intégrité et test de restauration des fichiers.</li>
-            </ul>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-cv" data-bs-dismiss="modal">Fermer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="modal-fog" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content project-detail-modal">
-          <div class="modal-header">
-            <h2 class="modal-title h4">Déploiement d'images avec FOG Project</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-          </div>
-          <div class="modal-body">
-            <div class="stage-report bts-project-report">
-              <section class="stage-report-hero">
-                <div>
-                  <div class="project-subtitle">Mission 3 · Déploiement</div>
-                  <h3>Déploiement d'images avec FOG Project</h3>
-                  <p>Mise en place d'une solution de clonage pour capturer et déployer rapidement des images Windows et Linux sur des postes clients.</p>
-                </div>
-                <div class="stage-report-place">
-                  <span class="stage-report-place-label">Environnement</span>
-                  <strong>Infrastructure de test virtualisée</strong>
-                  <span>Serveur Debian 12 · FOG Project</span>
-                  <span>Windows 11 et Ubuntu Linux</span>
-                  <span>Déploiement par démarrage PXE</span>
-                </div>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Contexte et objectif</h4>
-                <div class="stage-report-grid">
-                  <div>
-                    <h5>Besoin identifié</h5>
-                    <p>Automatiser l'installation de postes dans les médiathèques afin de réduire le temps nécessaire aux déploiements et homogénéiser les configurations.</p>
-                  </div>
-                  <div>
-                    <h5>Solution retenue</h5>
-                    <p>FOG Project a été choisi pour sa gratuité, sa compatibilité multi-systèmes, son interface web et son support du démarrage PXE.</p>
-                  </div>
-                </div>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Architecture mise en place</h4>
-                <article class="stage-task">
-                  <h5>Serveur FOG et réseau</h5>
-                  <p>Installation d'un serveur Debian 12 nommé LAB-FOG, configuré avec l'adresse 10.2.10.249. Il assure les rôles FOG, DHCP, TFTP, NFS et stockage des images.</p>
-                </article>
-                <article class="stage-task">
-                  <h5>Machines master et clients</h5>
-                  <p>Préparation de deux machines master Windows 11 et Ubuntu, ainsi que de postes clients de test configurés en DHCP pour démarrer sur le réseau.</p>
-                </article>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Réalisation du déploiement</h4>
-                <article class="stage-task">
-                  <h5>Préparation et capture des images</h5>
-                  <p>Préparation de Windows avec Sysprep, désactivation de BitLocker, enregistrement de la machine master dans FOG puis lancement de la capture de l'image système.</p>
-                </article>
-                <article class="stage-task">
-                  <h5>Déploiement PXE</h5>
-                  <p>Enregistrement du poste client depuis le menu PXE, création de la tâche de déploiement et installation automatisée de l'image capturée.</p>
-                </article>
-              </section>
-
-              <section class="stage-report-section stage-report-notice">
-                <h4>Résultat</h4>
-                <p>Les tests ont validé le démarrage PXE, la capture d'images, le déploiement automatique et la compatibilité Windows/Linux sur le réseau de test.</p>
-              </section>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-cv" data-bs-dismiss="modal">Fermer</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="modal-projet-e6" tabindex="-1" aria-labelledby="modal-projet-e6-title" aria-hidden="true">
-      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content project-detail-modal">
-          <div class="modal-header">
-            <h2 class="modal-title h4" id="modal-projet-e6-title">Projet professionnel n°1 – Épreuve E6</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            <h2 class="modal-title h4" id="modal-projet-e6-title">
+              Projet professionnel n°1 – Épreuve E6
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Fermer"
+            ></button>
           </div>
           <div class="modal-body">
             <div class="stage-report bts-project-report e6-project-report">
-              <section class="stage-report-section e6-intro">
-                <div class="project-subtitle">BTS SIO · Option SISR · Site de Chasseneuil</div>
-                <h3>Infrastructure réseau et services Windows – TiersLieux86</h3>
-                <span class="e6-phase-badge">Première phase réalisée</span>
-                <div class="stage-report-grid e6-context-grid">
-                  <div>
-                    <h4>Contexte de l'organisation</h4>
+              <section class="stage-report-section">
+                <h3>Accueillir ValorElec sur le réseau de Chasseneuil</h3>
+                <p>
+                  Dans cet atelier, TiersLieux86 accueille une entreprise
+                  résidente, ValorElec. Ses salariés doivent pouvoir se
+                  connecter au domaine du site et accéder aux fichiers de leur
+                  service depuis un réseau dédié.
+                </p>
+              </section>
+
+              <section class="stage-report-section">
+                <h4>Réalisations</h4>
+                <div class="e6-prototype-grid">
+                  <article class="e6-prototype-card">
+                    <h5>Réseau et domaine</h5>
                     <p>
-                      Le site de Chasseneuil accueille des entreprises et des adhérents
-                      dans deux bâtiments. Il met à disposition des bureaux, des salles
-                      de réunion et de formation, ainsi que des services mutualisés :
-                      Internet, Wi-Fi, téléphonie et impression.
+                      J’ai modélisé le réseau dans Packet Tracer, puis déployé
+                      le domaine Windows sous Hyper-V. OPNsense filtre les
+                      échanges entre les réseaux Bureaux, Serveurs et ValorElec
+                      et relaie les demandes DHCP.
                     </p>
-                  </div>
-                  <div>
-                    <h4>Périmètre de la réalisation</h4>
+                  </article>
+                  <article class="e6-prototype-card">
+                    <h5>Comptes et accès aux fichiers</h5>
                     <p>
-                      J'ai mis en place sous Hyper-V une partie de cette
-                      infrastructure : un serveur Windows, un poste client et un pare-feu
-                      OPNsense. Le serveur centralise l'authentification, l'adressage IP et
-                      les fichiers ; OPNsense assure le routage et le filtrage entre les
-                      réseaux Bureaux et Serveurs.
+                      J’ai créé 19 comptes Active Directory avec PowerShell. Le
+                      serveur Windows partage en SMB un volume iSCSI fourni par
+                      TrueNAS. Un second script attribue les droits NTFS aux
+                      groupes de chaque service.
                     </p>
-                  </div>
+                  </article>
+                  <article class="e6-prototype-card">
+                    <h5>Administration des postes</h5>
+                    <p>
+                      J’ai déployé Acrobat Reader et restreint le Panneau de
+                      configuration par GPO. La Direction dispose d’une
+                      politique de mots de passe renforcée (PSO).
+                    </p>
+                  </article>
+                </div>
+                <div class="e6-validation">
+                  <h5>Tests sur les postes Windows 11</h5>
+                  <ul>
+                    <li>
+                      Le poste ValorElec reçoit sa configuration par DHCP et
+                      ouvre une session sur le domaine.
+                    </li>
+                    <li>
+                      Les utilisateurs des services Commercial, Direction et
+                      Recherche peuvent écrire dans leur dossier. L’accès aux
+                      dossiers des autres services est refusé.
+                    </li>
+                    <li>
+                      Après correction du filtrage SMB sur OPNsense, Acrobat
+                      Reader s’installe automatiquement sur les postes de
+                      Chasseneuil et de ValorElec.
+                    </li>
+                  </ul>
                 </div>
               </section>
 
               <section class="stage-report-section">
                 <div class="e6-section-heading">
-                  <div>
-                    <div class="project-subtitle">Architecture de la solution</div>
-                    <h4>Infrastructure virtuelle sous Hyper-V</h4>
-                  </div>
-                  <a class="btn btn-certif e6-enlarge-link" href="../assets/images/projet-e6-hyper-v.png" target="_blank" rel="noopener noreferrer">
-                    Agrandir le schéma <span class="visually-hidden">(nouvel onglet)</span><span aria-hidden="true">↗</span>
+                  <h4>Architecture finale sous Hyper-V</h4>
+                  <a
+                    class="btn btn-certif e6-enlarge-link"
+                    href="../assets/images/projet-e6-tierslieux86.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Agrandir le schéma
+                    <span class="visually-hidden">(nouvel onglet)</span
+                    ><span aria-hidden="true">↗</span>
                   </a>
                 </div>
                 <figure class="e6-infrastructure-figure">
-                  <a href="../assets/images/projet-e6-hyper-v.png" target="_blank" rel="noopener noreferrer" aria-label="Agrandir le schéma de l'infrastructure Hyper-V dans un nouvel onglet">
+                  <a
+                    href="../assets/images/projet-e6-tierslieux86.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Agrandir le schéma de l’infrastructure dans un nouvel onglet"
+                  >
                     <img
-                      src="../assets/images/projet-e6-hyper-v.png"
-                      alt="Trois VM sous Hyper-V : FW-CHASSENEUIL (OPNsense) relie le réseau Bureaux 192.168.2.0/24, avec PC01 sous Windows 11 Pro, au réseau Serveurs 10.2.0.0/24, avec SRV-DC01 sous Windows Server 2025. Le serveur fournit Active Directory, DNS, DHCP et les partages SMB ; OPNsense assure le pare-feu et le relais DHCP."
-                      width="1448"
-                      height="977"
+                      src="../assets/images/projet-e6-tierslieux86.png"
+                      width="1672"
+                      height="941"
+                      loading="lazy"
+                      alt="OPNsense relie les deux postes clients au réseau Serveurs, qui héberge le contrôleur de domaine, le stockage TrueNAS et le serveur de fichiers Windows."
                     />
                   </a>
-                  <figcaption>Trois machines virtuelles · Deux réseaux séparés · Domaine <strong>tierslieux86.fr</strong></figcaption>
                 </figure>
-              </section>
-
-              <section class="stage-report-section">
-                <h4>Services mis en œuvre</h4>
-                <div class="e6-prototype-grid">
-                  <article class="e6-prototype-card">
-                    <h5>Domaine et DNS</h5>
-                    <p>SRV-DC01 (<strong>10.2.0.1</strong>) héberge le domaine <strong>tierslieux86.fr</strong>. PC01 le rejoint et les utilisateurs se connectent avec leur compte de domaine.</p>
-                  </article>
-                  <article class="e6-prototype-card">
-                    <h5>Routage et DHCP</h5>
-                    <p>OPNsense filtre les échanges entre Bureaux et Serveurs. Son relais DHCP permet à PC01 d'obtenir l'adresse <strong>192.168.2.100</strong> depuis le serveur Windows.</p>
-                  </article>
-                  <article class="e6-prototype-card">
-                    <h5>Fichiers et autorisations</h5>
-                    <p>Le partage <strong>Commun</strong> regroupe les dossiers métiers. Les groupes Active Directory et les permissions NTFS définissent les accès selon le principe <strong>AGDLP</strong>.</p>
-                  </article>
-                </div>
-                <div class="e6-validation">
-                  <h5>Résultats des tests depuis PC01</h5>
-                  <ul>
-                    <li>Jonction au domaine et ouverture de session</li>
-                    <li>Résolution DNS et attribution DHCP via relais</li>
-                    <li>Accès SMB autorisés et accès non autorisés refusés</li>
-                  </ul>
-                </div>
-              </section>
-
-              <div class="e6-summary-grid">
-                <section class="stage-report-section e6-summary-card">
-                  <h4>Compétences mobilisées</h4>
-                  <div class="e6-tags" aria-label="Compétences mobilisées">
-                    <span>Virtualisation</span>
-                    <span>Segmentation réseau</span>
-                    <span>Routage et pare-feu</span>
-                    <span>Administration Windows</span>
-                    <span>Gestion des accès</span>
-                    <span>Documentation technique</span>
-                  </div>
-                </section>
-
-                <section class="stage-report-section e6-summary-card">
-                  <h4>Avancement du projet E6</h4>
-                  <p>
-                    <strong>Infrastructure mise en place et testée.</strong> Cette réalisation constitue
-                    la première phase du projet professionnel ; son évolution et sa
-                    finalisation restent en cours.
-                  </p>
-                </section>
-              </div>
-
-              <section class="stage-report-section e6-technologies">
-                <h4>Technologies utilisées</h4>
-                <div class="project-card-chips">
-                  <span class="chip">Hyper-V</span>
-                  <span class="chip">OPNsense</span>
-                  <span class="chip">Windows Server 2025</span>
-                  <span class="chip">Windows 11 Pro</span>
-                  <span class="chip">Active Directory</span>
-                  <span class="chip">DNS</span>
-                  <span class="chip">DHCP</span>
-                  <span class="chip">SMB / partage de fichiers</span>
-                </div>
               </section>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-cv" data-bs-dismiss="modal">Fermer</button>
+            <a
+              class="btn btn-main"
+              href="https://gitlab.com/bts-sio-option-sisr/TiersLieux86-Infrastructure"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Voir le dépôt GitLab
+              <span class="visually-hidden">(nouvel onglet)</span>
+            </a>
+            <a
+              class="btn btn-main"
+              href="../assets/documents/tierslieux86/documentation.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Lire la documentation technique
+              <span class="visually-hidden">(nouvel onglet)</span>
+            </a>
+            <button type="button" class="btn btn-cv" data-bs-dismiss="modal">
+              Fermer
+            </button>
           </div>
         </div>
       </div>

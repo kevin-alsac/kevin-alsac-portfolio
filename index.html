@@ -9,6 +9,18 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./css/style.css" />
+  <style>
+      .skills-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+      .skills-categories .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+      .skills-categories .skill-card { padding: 1rem .5rem; }
+      .skills-categories .skill-card img { width: 48px; height: 48px; object-fit: contain; margin-bottom: .65rem; }
+      .skills-category-wide { grid-column: 1 / -1; }
+      .skills-categories .skills-category-wide .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      @media (max-width: 767px) {
+        .skills-categories { grid-template-columns: 1fr; }
+        .skills-categories .skills-category-wide .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    </style>
   </head>
   <body>
     <nav class="navbar navbar-expand-xl fixed-top">
@@ -353,6 +365,7 @@
             </p>
           </div>
 
+          <div class="skills-categories">
           <!-- SYSTEME -->
           <div class="skills-category reveal">
             <h3 class="skills-category-title">Système & administration</h3>
@@ -384,7 +397,7 @@
           </div>
 
           <!-- RESEAU -->
-          <div class="skills-category reveal mt-4">
+          <div class="skills-category reveal">
             <h3 class="skills-category-title">Réseau & infrastructure</h3>
 
             <div class="skills-grid">
@@ -410,7 +423,7 @@
           </div>
 
           <!-- OUTILS -->
-          <div class="skills-category reveal mt-4">
+          <div class="skills-category reveal">
             <h3 class="skills-category-title">Outils & services</h3>
 
             <div class="skills-grid">
@@ -437,7 +450,7 @@
           </div>
 
           <!-- CLOUD -->
-          <div class="skills-category reveal mt-4">
+          <div class="skills-category reveal">
             <h3 class="skills-category-title">Cloud & virtualisation</h3>
 
             <div class="skills-grid">
@@ -451,6 +464,16 @@
                 <span>Docker</span>
               </div>
             </div>
+          </div>
+
+          <div class="skills-category skills-category-wide reveal">
+            <h3 class="skills-category-title">Scripting &amp; d&eacute;veloppement</h3>
+            <div class="skills-grid">
+              <div class="skill-card"><img src="./assets/images/logos/python.png" alt="Python" /><span>Python</span></div>
+              <div class="skill-card"><img src="./assets/images/logos/powershell.svg" alt="PowerShell" /><span>PowerShell</span></div>
+              <div class="skill-card"><img src="./assets/images/logos/vscode.png" alt="VS Code" /><span>VS Code</span></div>
+            </div>
+          </div>
           </div>
         </div>
       </section>
@@ -470,15 +493,12 @@
                 class="project-card project-category-card p-4"
                 href="./pages/projets-bts-sio.html"
               >
-                <h3 class="h4 mb-3">Projets scolaires</h3>
+                <h3 class="h4 mb-3">Projets professionnels</h3>
                 <p class="card-text">
-                  Travaux réalisés en BTS SIO option SISR autour des systèmes,
-                  des réseaux, des services, de la sécurité et de
-                  l'administration.
+                  Réalisations professionnelles préparées pour l’épreuve E6 du BTS SIO option SISR.
                 </p>
                 <div class="project-card-footer">
-                  <span class="chip">Cours</span>
-                  <span class="chip">TP</span>
+                  <span class="chip">Épreuve E6</span>
                   <span class="chip">SISR</span>
                   <span class="project-link">Voir la page</span>
                 </div>
@@ -490,10 +510,10 @@
                 class="project-card project-category-card p-4"
                 href="./pages/projets-professionnels.html"
               >
-                <h3 class="h4 mb-3">Projets stages</h3>
+                <h3 class="h4 mb-3">Projets de stage</h3>
                 <p class="card-text">
-                  Missions réalisées en stage et en contexte professionnel :
-                  support, déploiement, service et maintenance.
+                  Mes interventions en stage sur le réseau et la téléphonie IP,
+                  ainsi que le suivi des demandes de support dans GLPI.
                 </p>
                 <div class="project-card-footer">
                   <span class="chip">Stage</span>
@@ -509,10 +529,10 @@
                 class="project-card project-category-card p-4"
                 href="./pages/projets-personnels.html"
               >
-                <h3 class="h4 mb-3">Projets personnels</h3>
+                <h3 class="h4 mb-3">Projets personnels / scolaires</h3>
                 <p class="card-text">
-                  Expérimentations menées en autonomie dans mon homelab autour
-                  de l'auto-hébergement, de la sécurité et de la maintenance.
+                  Mon homelab et mes travaux pratiques de BTS en maintenance,
+                  sauvegarde et déploiement de postes.
                 </p>
                 <div class="project-card-footer">
                   <span class="chip">Linux</span>

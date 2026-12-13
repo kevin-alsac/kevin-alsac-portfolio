@@ -196,6 +196,30 @@ document.addEventListener("DOMContentLoaded", () => {
     </ul>
   `,
 
+      Python: `
+    <ul>
+      <li>Création de scripts pour automatiser des tâches simples</li>
+      <li>Utilisation dans les projets personnels et les environnements de test</li>
+      <li>Découverte et pratique des bases du langage</li>
+    </ul>
+  `,
+
+      PowerShell: `
+    <ul>
+      <li>Création de scripts pour les environnements Windows</li>
+      <li>Automatisation de tâches simples d'administration</li>
+      <li>Utilisation de commandes pour l'administration système</li>
+    </ul>
+  `,
+
+      "VS Code": `
+    <ul>
+      <li>Écriture et modification de scripts</li>
+      <li>Édition des fichiers du portfolio et des projets personnels</li>
+      <li>Utilisation de l'éditeur pour organiser et parcourir les projets</li>
+    </ul>
+  `,
+
       Docker: `
   <ul>
     <li>Découverte de Docker et des conteneurs</li>
