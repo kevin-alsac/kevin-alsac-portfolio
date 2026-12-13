@@ -1823,6 +1823,11 @@ footer {
   margin: 0;
 }
 
+.e6-packet-tracer-figure {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
 .e6-infrastructure-figure > a {
   display: block;
   overflow: hidden;
