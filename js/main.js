@@ -3,6 +3,13 @@
 // ===============================
 
 document.addEventListener("DOMContentLoaded", () => {
+  const projectModal = document.getElementById("modal-projet-e6");
+  if (projectModal) {
+    projectModal.addEventListener("hide.bs.modal", () => {
+      projectModal.querySelectorAll("video").forEach((video) => video.pause());
+    });
+  }
+
   // ===============================
   // THEME CLAIR / SOMBRE
   // ===============================
