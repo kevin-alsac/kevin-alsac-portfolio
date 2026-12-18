@@ -514,6 +514,10 @@ Une règle ICMPv4 a été ajoutée pour les réseaux `10.2.0.0/24` et `192.168.2
 
 Par défaut, l'interface OPT1 bloque le ping. Une règle a donc été ajoutée pour que les postes du réseau Bureaux puissent joindre leur passerelle.
 
+![Règles OPNsense du réseau Bureaux vers les services du serveur](../../images/projet1/OPNsense1.png)
+
+*Règles de l'interface OPT1 pour le réseau Bureaux.*
+
 | Paramètre   | Configuration                 |
 | ----------- | ----------------------------- |
 | Interface   | OPT1                          |
@@ -1183,6 +1187,10 @@ Le fonctionnement du serveur DHCP Windows et du relais DHCP OPNsense a ainsi ét
 
 Afin de permettre à ValorElec d'utiliser les services mutualisés sans accéder librement aux autres réseaux internes, des règles de filtrage ont été créées sur l'interface `VALORELEC`.
 
+![Règles OPNsense pour le réseau ValorElec](../../images/projet1/OPNsense2.png)
+
+*Règles ValorElec ; la capture montre également les règles SMB vers le serveur de fichiers ajoutées pour la suite du projet.*
+
 Toutes les règles ci-dessous sont :
 
 - activées ;
@@ -1577,6 +1585,10 @@ http://10.2.0.3
 Un disque virtuel de 20 Go a été ajouté à la machine virtuelle.
 
 Un pool ZFS nommé `POOL_VALORELEC` a ensuite été créé.
+
+![Pool et volume ValorElec dans TrueNAS](../../images/projet1/TrueNas.png)
+
+*Pool de stockage et volume iSCSI ValorElec dans TrueNAS.*
 
 | Paramètre                  | Valeur         |
 | -------------------------- | -------------- |
